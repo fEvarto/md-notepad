@@ -7,8 +7,10 @@ export function useTextEditor(
 ): {
   applyWrap: (before: string, after?: string) => void
   toggleWrap: (before: string, after?: string) => boolean
-  applySpoiler: () => void
+    applySpoiler: () => void
   toggleSpoiler: () => boolean
+  applyStrikethrough: () => void
+  toggleStrikethrough: () => boolean
   applyLinePrefix: (prefix: string) => void
   applyLink: () => void
   applyImage: () => void
@@ -64,13 +66,35 @@ export function useTextEditor(
       return true
     }
 
+    const selectionIncludesWrap =
+      selected.length > before.length + close.length &&
+      selected.startsWith(before) &&
+      selected.endsWith(close)
+
+    if (selectionIncludesWrap) {
+      const unwrapped = selected.slice(before.length, selected.length - close.length)
+      setValue(value.slice(0, start) + unwrapped + value.slice(end))
+
+      requestAnimationFrame(() => {
+        if (!ta) return
+        ta.focus()
+        ta.setSelectionRange(start, start + unwrapped.length)
+      })
+
+      return true
+    }
+
     applyWrap(before, after)
     return false
   }, [value, setValue, textareaRef, applyWrap])
 
   const applySpoiler = useCallback(() => applyWrap('||'), [applyWrap])
 
-  const toggleSpoiler = useCallback(() => toggleWrap('||'), [toggleWrap])
+    const toggleSpoiler = useCallback(() => toggleWrap('||'), [toggleWrap])
+
+  const applyStrikethrough = useCallback(() => applyWrap('~~'), [applyWrap])
+
+  const toggleStrikethrough = useCallback(() => toggleWrap('~~'), [toggleWrap])
 
   const applyLinePrefix = useCallback((prefix: string) => {
     const ta = textareaRef.current
@@ -202,8 +226,10 @@ export function useTextEditor(
     return {
     applyWrap,
     toggleWrap,
-    applySpoiler,
+        applySpoiler,
     toggleSpoiler,
+    applyStrikethrough,
+    toggleStrikethrough,
     applyLinePrefix,
     applyLink,
     applyImage,

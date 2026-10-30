@@ -14,6 +14,7 @@ import {
   LinkIcon,
   ListIcon,
   SpoilerIcon,
+  StrikethroughIcon,
   TableIcon,
 } from './Icons'
 import type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
@@ -23,6 +24,7 @@ export interface ToolbarMarkdownActions {
   onItalic: () => void
   onCode: () => void
   onSpoiler: () => void
+  onStrikethrough: () => void
   onH1: () => void
   onH2: () => void
   onList: () => void
@@ -42,7 +44,8 @@ interface ToolbarProps {
   totalStyleButtonsCount: number
   actions: ToolbarMarkdownActions
   onInfoClick: () => void
-  wrapToggleFeedback: 'bold' | 'italic' | 'code' | 'spoiler' | null
+    wrapToggleFeedback: 'bold' | 'italic' | 'code' | 'spoiler' | 'strikethrough' | null
+
   activeStyles?: ToolbarStyleButtonId[]
   swapLayout?: boolean
 }
@@ -50,7 +53,7 @@ interface ToolbarProps {
 function renderStyleButton(
   id: ToolbarStyleButtonId,
   actions: ToolbarMarkdownActions,
-    wrapToggleFeedback: 'bold' | 'italic' | 'code' | 'spoiler' | null,
+    wrapToggleFeedback: 'bold' | 'italic' | 'code' | 'spoiler' | 'strikethrough' | null,
   activeStyles: ToolbarStyleButtonId[]
 ): React.JSX.Element | null {
   switch (id) {
@@ -62,6 +65,7 @@ function renderStyleButton(
           title="Bold (wrap selection)"
           onClick={actions.onBold}
           aria-label="Bold"
+          aria-pressed={activeStyles.includes('bold')}
           className={`${activeStyles.includes('bold') ? 'active ' : ''}${wrapToggleFeedback === 'bold' ? 'toggle-off' : ''}`}
         >
           <span className="toolbar-icon" aria-hidden="true">
@@ -78,6 +82,7 @@ function renderStyleButton(
           title="Italic (wrap selection)"
           onClick={actions.onItalic}
           aria-label="Italic"
+          aria-pressed={activeStyles.includes('italic')}
           className={`${activeStyles.includes('italic') ? 'active ' : ''}${wrapToggleFeedback === 'italic' ? 'toggle-off' : ''}`}
         >
           <span className="toolbar-icon" aria-hidden="true">
@@ -94,6 +99,7 @@ function renderStyleButton(
           title="Inline code"
           onClick={actions.onCode}
           aria-label="Inline code"
+          aria-pressed={activeStyles.includes('inlineCode')}
           className={`${activeStyles.includes('inlineCode') ? 'active ' : ''}${wrapToggleFeedback === 'code' ? 'toggle-off' : ''}`}
         >
           <span className="toolbar-icon" aria-hidden="true">
@@ -102,14 +108,32 @@ function renderStyleButton(
           <Tooltip text="Inline code" keybind="Ctrl/Cmd+K" />
         </button>
       )
+        case 'strikethrough':
+          return (
+            <button
+              key={id}
+              type="button"
+              title="Strikethrough (wrap selection) — Ctrl/Cmd+Alt+X"
+              onClick={actions.onStrikethrough}
+              aria-label="Strikethrough"
+              aria-pressed={activeStyles.includes('strikethrough')}
+              className={`${activeStyles.includes('strikethrough') ? 'active ' : ''}${wrapToggleFeedback === 'strikethrough' ? 'toggle-off' : ''}`}
+            >
+              <span className="toolbar-icon" aria-hidden="true">
+                <StrikethroughIcon />
+              </span>
+              <Tooltip text="Strikethrough" keybind="Ctrl/Cmd+Alt+X" />
+            </button>
+          )
         case 'spoiler':
-      return (
+          return (
         <button
           key={id}
           type="button"
           title="Spoiler (wrap selection)"
           onClick={actions.onSpoiler}
           aria-label="Spoiler"
+          aria-pressed={activeStyles.includes('spoiler')}
           className={`${activeStyles.includes('spoiler') ? 'active ' : ''}${wrapToggleFeedback === 'spoiler' ? 'toggle-off' : ''}`}
         >
           <span className="toolbar-icon" aria-hidden="true">
@@ -211,8 +235,8 @@ export function Toolbar({
   const hiddenCount = totalStyleButtonsCount - visibleButtons.length
 
   return (
-        <div className={`toolbar${swapLayout ? ' toolbar-swapped' : ''}`}>
-      <div className="toolbar-style-buttons">
+                <div className={`toolbar${swapLayout ? ' toolbar-swapped' : ''}`} role="toolbar" aria-label="Markdown formatting and document actions">
+      <div className="toolbar-style-buttons" aria-label="Markdown formatting">
         {visibleButtons.map((id) => renderStyleButton(id, actions, wrapToggleFeedback, activeStyles))}
         {hiddenCount > 0 && (
           <button

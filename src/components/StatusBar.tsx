@@ -83,7 +83,7 @@ export function StatusBar({
   }, [text, cursorPosition])
 
   return (
-    <div className="status-bar">
+    <footer className="status-bar" role="contentinfo" aria-label="Document status and controls">
       <div className="status-left-group">
         <div className="status-item">
           <span className="status-label">Words:</span>
@@ -153,6 +153,7 @@ export function StatusBar({
           onClick={onSpellCheckToggle}
           title={spellCheck ? 'Disable spell checking' : 'Enable spell checking'}
           aria-label={spellCheck ? 'Disable spell checking' : 'Enable spell checking'}
+          aria-pressed={spellCheck}
         >
           <svg
             className="status-icon"
@@ -171,10 +172,10 @@ export function StatusBar({
           <Tooltip text={spellCheck ? 'Disable spell checking' : 'Enable spell checking'} keybind="Ctrl/Cmd+Alt+S" />
         </button>
 
-        <div className="status-item status-filename">
+        <div className="status-item status-filename" aria-label={`Filename: ${filename}`}>
           <span className="status-value">{filename}</span>
         </div>
       </div>
-    </div>
+        </footer>
   )
 }

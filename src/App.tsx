@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Toolbar, Editor, Preview, StatusBar } from './components'
 
 const InfoModal = lazy(() =>
@@ -25,11 +25,16 @@ function getInitialEditorContent(): string {
 }
 
 function getActiveStyles(value: string, start: number, end: number): ToolbarStyleButtonId[] {
-  const hasWrap = (before: string, after = before) =>
-    start >= before.length && end + after.length <= value.length && (
-      value.slice(start - before.length, start) === before &&
-      value.slice(end, end + after.length) === after
-    )
+    const hasWrap = (before: string, after = before) => {
+        const selected = value.slice(start, end)
+    const includesMarkers = selected.length > before.length + after.length &&
+      selected.startsWith(before) && selected.endsWith(after)
+    const opening = value.lastIndexOf(before, Math.max(0, start - before.length))
+    const closing = value.indexOf(after, end)
+    const wrapsSelection = opening >= 0 && closing >= end &&
+      opening + before.length <= start
+    return wrapsSelection || includesMarkers
+  }
 
   const hasWrapAtCaret = (before: string, after = before) => {
     if (start !== end) return false
@@ -93,6 +98,7 @@ function getActiveStyles(value: string, start: number, end: number): ToolbarStyl
     styles.push('italic')
   }
   if (hasStyle('`')) styles.push('inlineCode')
+  if (hasStyle('~~')) styles.push('strikethrough')
   if (hasStyle('||')) styles.push('spoiler')
   const linkPattern = /!?(?:\[[^\]\n]*\]\([^)]*\))/g
   let linkMatch: RegExpExecArray | null
@@ -122,14 +128,14 @@ function App(): React.JSX.Element {
   const [shownPane, setShownPane] = useState<'editor' | 'preview'>('editor')
   const [cursorPosition, setCursorPosition] = useState<number>(0)
   const [selection, setSelection] = useState({ start: 0, end: 0 })
-  const [wrapToggleFeedback, setWrapToggleFeedback] = useState<'bold' | 'italic' | 'code' | 'spoiler' | null>(null)
+  const [wrapToggleFeedback, setWrapToggleFeedback] = useState<'bold' | 'italic' | 'code' | 'spoiler' | 'strikethrough' | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   const { isColumnLayout, isPhoneLayout, isTabletLayout } = useResponsiveLayout()
-  const { theme, highPerformance, showBackdrop, showShadow, realTimePreview, previewMode, splitDirection, showPreviewExportButton, previewExportButtonPosition, spellCheck, showLineNumbers, showStatusBar, swapToolbarAndStatusBar, swapToolbarLayout, accentColor, customAccentColor, toolbarButtonOrder, visibleToolbarButtons, setTheme, setHighPerformance, setShowBackdrop, setShowShadow, setRealTimePreview, setPreviewMode, setSplitDirection, setShowPreviewExportButton, setPreviewExportButtonPosition, setSpellCheck, setShowLineNumbers, setShowStatusBar, setSwapToolbarAndStatusBar, setSwapToolbarLayout, setAccentColor, setCustomAccentColor, setToolbarButtonOrder, setVisibleToolbarButtons, resetToDefaults, exportSettingsToFile, importSettingsFromFile } = useSettings()
+  const { theme, highContrast, dyslexiaFont, highPerformance, showBackdrop, showShadow, realTimePreview, previewMode, splitDirection, showPreviewExportButton, previewExportButtonPosition, spellCheck, spellCheckLanguage, showLineNumbers, showStatusBar, swapToolbarAndStatusBar, swapToolbarLayout, accentColor, customAccentColor, toolbarButtonOrder, visibleToolbarButtons, setTheme, setHighContrast, setDyslexiaFont, setHighPerformance, setShowBackdrop, setShowShadow, setRealTimePreview, setPreviewMode, setSplitDirection, setShowPreviewExportButton, setPreviewExportButtonPosition, setSpellCheck, setSpellCheckLanguage, setShowLineNumbers, setShowStatusBar, setSwapToolbarAndStatusBar, setSwapToolbarLayout, setAccentColor, setCustomAccentColor, setToolbarButtonOrder, setVisibleToolbarButtons, resetToDefaults, exportSettingsToFile, importSettingsFromFile } = useSettings()
   const { handleSeparatorMouseDown, handleSeparatorTouchStart } = useResizer(editorSize, setEditorSize, containerRef, splitDirection)
-  const { applyWrap, toggleWrap, applySpoiler, toggleSpoiler, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable, exportMarkdown } = useTextEditor(value, setValue, textareaRef)
+  const { applyWrap, toggleWrap, applySpoiler, toggleSpoiler, applyStrikethrough, toggleStrikethrough, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable, exportMarkdown } = useTextEditor(value, setValue, textareaRef)
   const maxStyleButtons = useMemo(() => {
     if (isPhoneLayout) return PHONE_MAX_VISIBLE_BUTTONS
     if (isTabletLayout) return TABLET_MAX_VISIBLE_BUTTONS
@@ -168,9 +174,13 @@ function App(): React.JSX.Element {
         const didRemove = toggleWrap('`')
         if (didRemove) setWrapToggleFeedback('code')
       },
-      onSpoiler: () => {
+            onSpoiler: () => {
         const didRemove = toggleSpoiler()
         if (didRemove) setWrapToggleFeedback('spoiler')
+      },
+      onStrikethrough: () => {
+        const didRemove = toggleStrikethrough()
+        if (didRemove) setWrapToggleFeedback('strikethrough')
       },
       onH1: () => applyLinePrefix('# '),
       onH2: () => applyLinePrefix('## '),
@@ -181,7 +191,7 @@ function App(): React.JSX.Element {
       onCodeBlock: applyCodeBlock,
       onTable: applyTable,
     }),
-    [toggleWrap, toggleSpoiler, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable]
+    [toggleWrap, toggleSpoiler, toggleStrikethrough, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable]
   )
 
   // Save editor content to localStorage whenever it changes
@@ -237,9 +247,15 @@ function App(): React.JSX.Element {
           return
         }
 
-        if (e.altKey && key === 's') {
+                if (e.altKey && key === 's') {
           e.preventDefault()
           applySpoiler()
+          return
+        }
+
+        if (e.altKey && key === 'x') {
+          e.preventDefault()
+          applyStrikethrough()
           return
         }
 
@@ -321,10 +337,25 @@ function App(): React.JSX.Element {
 
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [applyWrap, applySpoiler, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable, exportMarkdown, filename, spellCheck, setSpellCheck, showLineNumbers, setShowLineNumbers, previewMode, setShownPane, realTimePreview, setRealTimePreview])
+  }, [applyWrap, applySpoiler, applyStrikethrough, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable, exportMarkdown, filename, spellCheck, setSpellCheck, showLineNumbers, setShowLineNumbers, previewMode, setShownPane, realTimePreview, setRealTimePreview])
+
+    const handleCloseInfo = useCallback(() => {
+    setShowInfo(false)
+    setActiveTab('info')
+  }, [])
+
+  const handleSeparatorKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const decreaseKey = isColumnLayout ? 'ArrowUp' : 'ArrowLeft'
+    const increaseKey = isColumnLayout ? 'ArrowDown' : 'ArrowRight'
+    if (event.key === decreaseKey || event.key === increaseKey) {
+      event.preventDefault()
+      setEditorSize((size) => Math.min(90, Math.max(10, size + (event.key === increaseKey ? 5 : -5))))
+    }
+  }
 
   return (
     <div className="editor-app" data-swap-toolbar-status-bar={swapToolbarAndStatusBar ? 'enabled' : 'disabled'}>
+      <a className="skip-link" href="#workspace">Skip to editor</a>
       <Toolbar
         filename={filename}
         onFilenameChange={setFilename}
@@ -337,8 +368,9 @@ function App(): React.JSX.Element {
         wrapToggleFeedback={wrapToggleFeedback}
         activeStyles={activeStyles}
         swapLayout={swapToolbarLayout}
-      />
+            />
 
+      <main id="workspace" className="workspace" aria-label="Markdown workspace" tabIndex={-1}>
             {previewMode === 'in-preview' ? (
         <div className="preview in-preview-editor">
           <Preview
@@ -347,7 +379,8 @@ function App(): React.JSX.Element {
             isColumnLayout={isColumnLayout}
             isStandalone
             editable
-            spellCheck={false}
+                        spellCheck={spellCheck}
+            spellCheckLanguage={spellCheckLanguage}
             onChange={setValue}
             textareaRef={textareaRef}
             onCursorPositionChange={setCursorPosition}
@@ -369,9 +402,11 @@ function App(): React.JSX.Element {
           textareaRef={textareaRef}
           onSeparatorMouseDown={handleSeparatorMouseDown}
           onSeparatorTouchStart={handleSeparatorTouchStart}
+          onSeparatorKeyDown={handleSeparatorKeyDown}
           containerRef={containerRef}
           showSeparator={true}
           spellCheck={spellCheck}
+          spellCheckLanguage={spellCheckLanguage}
           showLineNumbers={showLineNumbers}
           onCursorPositionChange={setCursorPosition}
           onSelectionChange={(start, end) => setSelection({ start, end })}
@@ -387,9 +422,11 @@ function App(): React.JSX.Element {
           textareaRef={textareaRef}
           onSeparatorMouseDown={handleSeparatorMouseDown}
           onSeparatorTouchStart={handleSeparatorTouchStart}
+          onSeparatorKeyDown={handleSeparatorKeyDown}
           containerRef={containerRef}
           showSeparator={false}
           spellCheck={spellCheck}
+          spellCheckLanguage={spellCheckLanguage}
           showLineNumbers={showLineNumbers}
           onCursorPositionChange={setCursorPosition}
           onSelectionChange={(start, end) => setSelection({ start, end })}
@@ -399,19 +436,21 @@ function App(): React.JSX.Element {
         <div className="preview central">
           <Preview value={realTimePreview ? value : previewValue} editorSize={editorSize} isColumnLayout={isColumnLayout} isStandalone showExportButton={showPreviewExportButton} exportButtonPosition={previewExportButtonPosition} onExport={() => exportMarkdown(filename)} />
                   </div>
-      )}
+            )}
+      </main>
 
             <Suspense fallback={null}>
         <InfoModal
           isOpen={showInfo}
-        onClose={() => {
-          setShowInfo(false)
-          setActiveTab('info')
-        }}
+                onClose={handleCloseInfo}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        theme={theme}
+                theme={theme}
         onThemeChange={setTheme}
+        highContrast={highContrast}
+        onHighContrastChange={setHighContrast}
+        dyslexiaFont={dyslexiaFont}
+        onDyslexiaFontChange={setDyslexiaFont}
         highPerformance={highPerformance}
         onHighPerformanceChange={setHighPerformance}
         showBackdrop={showBackdrop}
@@ -428,8 +467,11 @@ function App(): React.JSX.Element {
         onShowPreviewExportButtonChange={setShowPreviewExportButton}
         previewExportButtonPosition={previewExportButtonPosition}
         onPreviewExportButtonPositionChange={setPreviewExportButtonPosition}
-        spellCheck={spellCheck}
+                spellCheck={spellCheck}
         onSpellCheckChange={setSpellCheck}
+        spellCheckLanguage={spellCheckLanguage}
+        onSpellCheckLanguageChange={setSpellCheckLanguage}
+
                 showLineNumbers={showLineNumbers}
         onShowLineNumbersChange={setShowLineNumbers}
                 showStatusBar={showStatusBar}

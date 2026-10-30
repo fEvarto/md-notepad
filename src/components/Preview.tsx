@@ -33,6 +33,7 @@ interface PreviewProps {
   editable?: boolean
   onChange?: (value: string) => void
   spellCheck?: boolean
+  spellCheckLanguage?: string
   textareaRef?: React.RefObject<HTMLTextAreaElement | null>
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -154,7 +155,8 @@ function Spoiler({ children, ...props }: React.HTMLAttributes<HTMLSpanElement>):
       className={`${className} spoiler${revealed ? ' spoiler--revealed' : ''}`.trim()}
       role="button"
       tabIndex={0}
-      aria-label={revealed ? 'Hide spoiler' : 'Reveal spoiler'}
+            aria-label="Spoiler"
+      aria-pressed={revealed}
       onClick={() => setRevealed((current) => !current)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -290,6 +292,7 @@ export function Preview({
   editable = false,
   onChange,
   spellCheck = false,
+  spellCheckLanguage = 'en',
   textareaRef,
   onCursorPositionChange,
   onSelectionChange,
@@ -305,6 +308,8 @@ export function Preview({
   return (
     <div
       className={`preview preview--${exportButtonPosition}${editable ? ' preview--editable' : ''} ${activeStyles.map((style) => `preview--active-${style}`).join(' ')}`}
+      role="region"
+      aria-label={editable ? 'Formatted Markdown editor' : 'Markdown preview'}
       style={
         isStandalone
           ? undefined
@@ -340,6 +345,7 @@ export function Preview({
           <textarea
             ref={textareaRef}
             className="preview-editor-source"
+            lang={spellCheckLanguage}
             value={value}
             wrap="soft"
             onChange={(event) => {
@@ -365,7 +371,7 @@ export function Preview({
               onSelectionChange?.(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
             }}
             spellCheck={spellCheck}
-            aria-label="Formatted Markdown editor"
+            aria-label="Markdown source editor in formatted preview"
           />
         </div>
       ) : (

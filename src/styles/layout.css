@@ -17,10 +17,22 @@
   margin: 5px 5px 0 5px;
 }
 
-.editor-app[data-swap-toolbar-status-bar="enabled"] > .editor-main,
-.editor-app[data-swap-toolbar-status-bar="enabled"] > .in-preview-editor,
-.editor-app[data-swap-toolbar-status-bar="enabled"] > .preview.central {
+.editor-app[data-swap-toolbar-status-bar="enabled"] > .workspace {
   order: 2;
+}
+
+.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.workspace > .editor-main,
+.workspace > .in-preview-editor,
+.workspace > .preview.central {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 @media (max-width: 600px) {

@@ -21,6 +21,8 @@ export type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
 export interface Settings {
 
   theme: 'system' | 'light' | 'dark'
+  highContrast: boolean
+  dyslexiaFont: boolean
   highPerformance: boolean
   showBackdrop: boolean
   showShadow: boolean
@@ -30,6 +32,7 @@ export interface Settings {
   showPreviewExportButton: boolean
   previewExportButtonPosition: 'top-right' | 'bottom-right'
   spellCheck: boolean
+  spellCheckLanguage: string
   showLineNumbers: boolean
   showStatusBar: boolean
   swapToolbarAndStatusBar: boolean
@@ -42,6 +45,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
+  highContrast: false,
+  dyslexiaFont: false,
   highPerformance: false,
   showBackdrop: true,
   showShadow: true,
@@ -51,6 +56,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showPreviewExportButton: false,
   previewExportButtonPosition: 'top-right',
   spellCheck: false,
+  spellCheckLanguage: typeof navigator !== 'undefined' ? navigator.language || 'en' : 'en',
   showLineNumbers: false,
   showStatusBar: true,
   swapToolbarAndStatusBar: false,
@@ -79,6 +85,16 @@ function isPreviewExportButtonPosition(value: unknown): value is Settings['previ
   return value === 'top-right' || value === 'bottom-right'
 }
 
+function normalizeSpellCheckLanguage(value: unknown): string | null {
+  if (typeof value !== 'string' || value.trim().length === 0 || value.trim().length > 100) return null
+  try {
+    return Intl.getCanonicalLocales(value.trim())[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+
 /**
  * Keep imported data limited to the settings currently supported by the UI.
  * This also makes older exports forward-compatible as new defaults are added.
@@ -87,6 +103,8 @@ function sanitizeSettings(input: Partial<Settings>): Partial<Settings> {
   const sanitized: Partial<Settings> = {}
 
   if (isTheme(input.theme)) sanitized.theme = input.theme
+  if (typeof input.highContrast === 'boolean') sanitized.highContrast = input.highContrast
+  if (typeof input.dyslexiaFont === 'boolean') sanitized.dyslexiaFont = input.dyslexiaFont
   if (typeof input.highPerformance === 'boolean') sanitized.highPerformance = input.highPerformance
   if (typeof input.showBackdrop === 'boolean') sanitized.showBackdrop = input.showBackdrop
   if (typeof input.showShadow === 'boolean') sanitized.showShadow = input.showShadow
@@ -100,6 +118,8 @@ function sanitizeSettings(input: Partial<Settings>): Partial<Settings> {
     sanitized.previewExportButtonPosition = input.previewExportButtonPosition
   }
   if (typeof input.spellCheck === 'boolean') sanitized.spellCheck = input.spellCheck
+  const spellCheckLanguage = normalizeSpellCheckLanguage(input.spellCheckLanguage)
+  if (spellCheckLanguage) sanitized.spellCheckLanguage = spellCheckLanguage
   if (typeof input.showLineNumbers === 'boolean') sanitized.showLineNumbers = input.showLineNumbers
   if (typeof input.showStatusBar === 'boolean') sanitized.showStatusBar = input.showStatusBar
   if (typeof input.swapToolbarAndStatusBar === 'boolean') sanitized.swapToolbarAndStatusBar = input.swapToolbarAndStatusBar
@@ -129,6 +149,8 @@ function copySettings(settings: Settings): Settings {
 
 export function useSettings(): Settings & {
   setTheme: (theme: 'system' | 'light' | 'dark') => void
+  setHighContrast: (value: boolean) => void
+  setDyslexiaFont: (value: boolean) => void
   setHighPerformance: (value: boolean) => void
   setShowBackdrop: (value: boolean) => void
   setShowShadow: (value: boolean) => void
@@ -138,6 +160,7 @@ export function useSettings(): Settings & {
   setShowPreviewExportButton: (value: boolean) => void
   setPreviewExportButtonPosition: (position: 'top-right' | 'bottom-right') => void
   setSpellCheck: (value: boolean) => void
+  setSpellCheckLanguage: (language: string) => void
   setShowLineNumbers: (value: boolean) => void
   setShowStatusBar: (value: boolean) => void
   setSwapToolbarAndStatusBar: (value: boolean) => void
@@ -163,7 +186,19 @@ export function useSettings(): Settings & {
     return DEFAULT_SETTINGS.theme
   })
 
-  const [systemPreference, setSystemPreference] = useState<'light' | 'dark'>('dark')
+    const [systemPreference, setSystemPreference] = useState<'light' | 'dark'>('dark')
+  const [highContrast, setHighContrastState] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY)
+      return saved ? (JSON.parse(saved) as Partial<Settings>).highContrast ?? DEFAULT_SETTINGS.highContrast : DEFAULT_SETTINGS.highContrast
+    } catch { return DEFAULT_SETTINGS.highContrast }
+  })
+  const [dyslexiaFont, setDyslexiaFontState] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY)
+      return saved ? (JSON.parse(saved) as Partial<Settings>).dyslexiaFont ?? DEFAULT_SETTINGS.dyslexiaFont : DEFAULT_SETTINGS.dyslexiaFont
+    } catch { return DEFAULT_SETTINGS.dyslexiaFont }
+  })
 
   const [highPerformance, setHighPerformanceState] = useState<boolean>(() => {
     try {
@@ -260,7 +295,7 @@ export function useSettings(): Settings & {
     return DEFAULT_SETTINGS.previewExportButtonPosition
   })
 
-  const [spellCheck, setSpellCheckState] = useState<boolean>(() => {
+    const [spellCheck, setSpellCheckState] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(SETTINGS_KEY)
       if (saved) {
@@ -272,6 +307,20 @@ export function useSettings(): Settings & {
     }
     return DEFAULT_SETTINGS.spellCheck
   })
+
+  const [spellCheckLanguage, setSpellCheckLanguageState] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY)
+      if (saved) {
+        const language = normalizeSpellCheckLanguage((JSON.parse(saved) as Partial<Settings>).spellCheckLanguage)
+        if (language) return language
+      }
+    } catch (e) {
+      console.error('Failed to load spell-check language:', e)
+    }
+    return DEFAULT_SETTINGS.spellCheckLanguage
+  })
+
 
     const [showLineNumbers, setShowLineNumbersState] = useState<boolean>(() => {
     try {
@@ -387,6 +436,8 @@ export function useSettings(): Settings & {
   // Helper function to apply settings to DOM
   const applySettingsToDOM = (settings: Settings, effectiveTheme: 'light' | 'dark') => {
     document.documentElement.setAttribute('data-theme', effectiveTheme)
+    document.documentElement.setAttribute('data-high-contrast', settings.highContrast ? 'enabled' : 'disabled')
+    document.documentElement.setAttribute('data-dyslexia-font', settings.dyslexiaFont ? 'enabled' : 'disabled')
     if (settings.highPerformance) {
       document.documentElement.setAttribute('data-performance', 'high')
     } else {
@@ -438,9 +489,11 @@ export function useSettings(): Settings & {
   useEffect(() => {
     saveSettings({ theme })
     const effectiveTheme = theme === 'system' ? systemPreference : theme
-    applySettingsToDOM(
+        applySettingsToDOM(
       {
         theme,
+        highContrast,
+        dyslexiaFont,
         highPerformance,
         showBackdrop,
         showShadow,
@@ -450,6 +503,7 @@ export function useSettings(): Settings & {
         showPreviewExportButton,
         previewExportButtonPosition,
         spellCheck,
+        spellCheckLanguage,
         showLineNumbers,
         showStatusBar,
                 swapToolbarAndStatusBar,
@@ -461,9 +515,11 @@ export function useSettings(): Settings & {
               },
               effectiveTheme
             )
-          }, [
+                    }, [
             theme,
             systemPreference,
+            highContrast,
+            dyslexiaFont,
             highPerformance,
             showBackdrop,
             showShadow,
@@ -473,6 +529,7 @@ export function useSettings(): Settings & {
             showPreviewExportButton,
             previewExportButtonPosition,
             spellCheck,
+            spellCheckLanguage,
             showLineNumbers,
         showStatusBar,
                 swapToolbarAndStatusBar,
@@ -486,9 +543,11 @@ export function useSettings(): Settings & {
   const exportSettingsToFile = () => {
         // Export the complete, current settings set. Keep this list in sync with
     // DEFAULT_SETTINGS so every customizable option survives a transfer.
-    const settings = copySettings({
+        const settings = copySettings({
       ...DEFAULT_SETTINGS,
       theme,
+      highContrast,
+      dyslexiaFont,
       highPerformance,
       showBackdrop,
       showShadow,
@@ -498,6 +557,7 @@ export function useSettings(): Settings & {
       showPreviewExportButton,
       previewExportButtonPosition,
       spellCheck,
+      spellCheckLanguage,
       showLineNumbers,
         showStatusBar,
                 swapToolbarAndStatusBar,
@@ -537,6 +597,8 @@ export function useSettings(): Settings & {
             // Apply only supported and validated settings.
             if (parsed.theme) setThemeState(parsed.theme)
 
+            if (parsed.highContrast !== undefined) setHighContrastState(parsed.highContrast)
+            if (parsed.dyslexiaFont !== undefined) setDyslexiaFontState(parsed.dyslexiaFont)
             if (parsed.highPerformance !== undefined) setHighPerformanceState(parsed.highPerformance)
             if (parsed.showBackdrop !== undefined) setShowBackdropState(parsed.showBackdrop)
             if (parsed.showShadow !== undefined) setShowShadowState(parsed.showShadow)
@@ -547,6 +609,7 @@ export function useSettings(): Settings & {
                 if (parsed.showPreviewExportButton !== undefined) setShowPreviewExportButtonState(parsed.showPreviewExportButton)
                 if (parsed.previewExportButtonPosition === 'top-right' || parsed.previewExportButtonPosition === 'bottom-right') setPreviewExportButtonPositionState(parsed.previewExportButtonPosition)
                 if (parsed.spellCheck !== undefined) setSpellCheckState(parsed.spellCheck)
+                if (parsed.spellCheckLanguage) setSpellCheckLanguageState(parsed.spellCheckLanguage)
             if (parsed.showLineNumbers !== undefined) setShowLineNumbersState(parsed.showLineNumbers)
             if (parsed.showStatusBar !== undefined) setShowStatusBarState(parsed.showStatusBar)
             if (parsed.swapToolbarAndStatusBar !== undefined) setSwapToolbarAndStatusBarState(parsed.swapToolbarAndStatusBar)
@@ -585,6 +648,8 @@ export function useSettings(): Settings & {
 
   const resetToDefaults = () => {
     setThemeState(DEFAULT_SETTINGS.theme)
+    setHighContrastState(DEFAULT_SETTINGS.highContrast)
+    setDyslexiaFontState(DEFAULT_SETTINGS.dyslexiaFont)
     setHighPerformanceState(DEFAULT_SETTINGS.highPerformance)
     setShowBackdropState(DEFAULT_SETTINGS.showBackdrop)
     setShowShadowState(DEFAULT_SETTINGS.showShadow)
@@ -595,6 +660,7 @@ export function useSettings(): Settings & {
     setShowPreviewExportButtonState(DEFAULT_SETTINGS.showPreviewExportButton)
     setPreviewExportButtonPositionState(DEFAULT_SETTINGS.previewExportButtonPosition)
     setSpellCheckState(DEFAULT_SETTINGS.spellCheck)
+    setSpellCheckLanguageState(DEFAULT_SETTINGS.spellCheckLanguage)
     setShowLineNumbersState(DEFAULT_SETTINGS.showLineNumbers)
     setShowStatusBarState(DEFAULT_SETTINGS.showStatusBar)
     setSwapToolbarAndStatusBarState(DEFAULT_SETTINGS.swapToolbarAndStatusBar)
@@ -607,8 +673,10 @@ export function useSettings(): Settings & {
 
   }
 
-  return {
+    return {
     theme,
+    highContrast,
+    dyslexiaFont,
     highPerformance,
     showBackdrop,
     showShadow,
@@ -618,6 +686,7 @@ export function useSettings(): Settings & {
     showPreviewExportButton,
     previewExportButtonPosition,
     spellCheck,
+    spellCheckLanguage,
     showLineNumbers,
         showStatusBar,
                 swapToolbarAndStatusBar,
@@ -629,6 +698,14 @@ export function useSettings(): Settings & {
     setTheme: (newTheme: 'system' | 'light' | 'dark') => {
       setThemeState(newTheme)
       saveSettings({ theme: newTheme })
+    },
+    setHighContrast: (value: boolean) => {
+      setHighContrastState(value)
+      saveSettings({ highContrast: value })
+    },
+    setDyslexiaFont: (value: boolean) => {
+      setDyslexiaFontState(value)
+      saveSettings({ dyslexiaFont: value })
     },
     setHighPerformance: (value: boolean) => {
       setHighPerformanceState(value)
@@ -662,9 +739,15 @@ export function useSettings(): Settings & {
       setPreviewExportButtonPositionState(position)
       saveSettings({ previewExportButtonPosition: position })
     },
-    setSpellCheck: (value: boolean) => {
+        setSpellCheck: (value: boolean) => {
       setSpellCheckState(value)
       saveSettings({ spellCheck: value })
+    },
+    setSpellCheckLanguage: (language: string) => {
+      const normalized = normalizeSpellCheckLanguage(language)
+      if (!normalized) return
+      setSpellCheckLanguageState(normalized)
+      saveSettings({ spellCheckLanguage: normalized })
     },
         setShowLineNumbers: (value: boolean) => {
       setShowLineNumbersState(value)

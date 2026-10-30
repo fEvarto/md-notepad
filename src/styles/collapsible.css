@@ -59,7 +59,6 @@
 
 .collapsible-content {
   padding: 0 1rem 1rem 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
   animation: slideDown 200ms ease;
 }
 

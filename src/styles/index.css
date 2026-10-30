@@ -9,3 +9,115 @@
 @import './settings.css';
 @import './status-bar.css';
 @import './responsive.css';
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/700.css';
+
+.skip-link {
+  position: absolute;
+  z-index: 10000;
+  top: 0.5rem;
+  left: 0.5rem;
+  transform: translateY(-200%);
+  padding: 0.65rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+:root[data-dyslexia-font="enabled"] .editor-app,
+:root[data-dyslexia-font="enabled"] .editor-app button,
+:root[data-dyslexia-font="enabled"] .editor-app input,
+:root[data-dyslexia-font="enabled"] .editor-app textarea,
+:root[data-dyslexia-font="enabled"] .editor-app select,
+:root[data-dyslexia-font="enabled"] .editor-app .preview {
+  font-family: "OpenDyslexic", sans-serif;
+}
+
+:root[data-high-contrast="enabled"] {
+  --accent-primary: #ffe600;
+  --accent-dark: #ffea00;
+  --contrast-background: #000;
+  --contrast-foreground: #fff;
+  --contrast-border: #fff;
+  color-scheme: dark;
+}
+
+:root[data-high-contrast="enabled"][data-theme="light"] {
+  --contrast-background: #fff;
+  --contrast-foreground: #000;
+  --contrast-border: #000;
+  color-scheme: light;
+}
+
+:root[data-high-contrast="enabled"] .editor-app,
+:root[data-high-contrast="enabled"] .toolbar,
+:root[data-high-contrast="enabled"] .preview,
+:root[data-high-contrast="enabled"] .editor-textarea,
+:root[data-high-contrast="enabled"] .status-bar,
+:root[data-high-contrast="enabled"] .modal {
+  background: var(--contrast-background);
+  color: var(--contrast-foreground);
+  border-color: var(--contrast-border);
+  box-shadow: none;
+}
+
+:root[data-high-contrast="enabled"] .toolbar button,
+:root[data-high-contrast="enabled"] .status-button,
+:root[data-high-contrast="enabled"] .tab-button,
+:root[data-high-contrast="enabled"] .modal button:not(.accent-color-option),
+:root[data-high-contrast="enabled"] .modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-high-contrast="enabled"] .modal select,
+:root[data-high-contrast="enabled"] .modal textarea {
+  background: var(--contrast-background);
+  color: var(--contrast-foreground);
+  border: 2px solid var(--contrast-border);
+}
+
+:root[data-high-contrast="enabled"] .preview a,
+:root[data-high-contrast="enabled"] .tab-button.active,
+:root[data-high-contrast="enabled"] .toolbar button.active {
+  color: var(--accent-primary);
+}
+
+:root[data-high-contrast="enabled"] :focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+:root[data-high-contrast="enabled"] .separator {
+  background: var(--contrast-border);
+}
+
+:root[data-high-contrast="enabled"] .settings-group,
+:root[data-high-contrast="enabled"] .settings-category-header,
+:root[data-high-contrast="enabled"] .settings-sticky-header,
+:root[data-high-contrast="enabled"] .settings-search {
+  background: var(--contrast-background);
+  color: var(--contrast-foreground);
+  border-color: var(--contrast-border);
+}
+
+:root[data-high-contrast="enabled"] .settings-group small,
+:root[data-high-contrast="enabled"] .settings-category-header,
+:root[data-high-contrast="enabled"] .status-label,
+:root[data-high-contrast="enabled"] .status-value {
+  color: var(--contrast-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

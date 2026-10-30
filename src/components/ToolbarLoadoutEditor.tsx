@@ -11,6 +11,7 @@ import {
   LinkIcon,
   ListIcon,
   SpoilerIcon,
+  StrikethroughIcon,
   TableIcon,
 } from './Icons'
 import {
@@ -24,6 +25,7 @@ const TOOLBAR_BUTTON_SHORTCUTS: Record<ToolbarStyleButtonId, string> = {
   bold: 'Ctrl/Cmd + B',
   italic: 'Ctrl/Cmd + I',
   inlineCode: 'Ctrl/Cmd + K',
+  strikethrough: 'Ctrl/Cmd + Alt + X',
   spoiler: 'Ctrl/Cmd + Alt + S',
   link: 'Ctrl/Cmd + Alt + U',
   image: 'Ctrl/Cmd + Alt + G',
@@ -50,6 +52,8 @@ function ToolbarButtonIcon({ id }: { id: ToolbarStyleButtonId }): React.JSX.Elem
       return <ItalicIcon />
     case 'inlineCode':
       return <CodeIcon />
+        case 'strikethrough':
+      return <StrikethroughIcon />
     case 'spoiler':
       return <SpoilerIcon />
     case 'link':

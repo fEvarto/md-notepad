@@ -61,6 +61,16 @@ export function SpoilerIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function StrikethroughIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M6 8.5C6.8 6.8 8.3 6 10.4 6c2.3 0 3.8 1 4.6 2.8M8 18c.8.7 1.9 1 3.4 1 2.2 0 3.8-.9 4.6-2.7" />
+      <path d="M4 12h16" />
+    </svg>
+  )
+}
+
+
 export function HeadingIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...filledIconProps(props)}>

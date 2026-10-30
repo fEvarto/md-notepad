@@ -8,9 +8,11 @@ interface EditorProps {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>
   onSeparatorMouseDown: (e: React.MouseEvent) => void
   onSeparatorTouchStart: (e: React.TouchEvent) => void
+  onSeparatorKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void
   containerRef: React.RefObject<HTMLDivElement | null>
   showSeparator?: boolean
   spellCheck?: boolean
+  spellCheckLanguage?: string
   showLineNumbers?: boolean
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -25,9 +27,11 @@ export function Editor({
   textareaRef,
   onSeparatorMouseDown,
   onSeparatorTouchStart,
+  onSeparatorKeyDown,
   containerRef,
   showSeparator = true,
   spellCheck = false,
+  spellCheckLanguage = 'en',
   showLineNumbers = false,
   onCursorPositionChange,
   onSelectionChange,
@@ -69,8 +73,9 @@ export function Editor({
     >
       {showLineNumbers && (
                 <div
-          className="editor-line-numbers"
+                    className="editor-line-numbers"
           ref={lineNumbersRef}
+          aria-hidden="true"
           style={{
             width: `${lineNumberWidth}rem`,
             ...(isColumnLayout ? { height: `${editorSize}%` } : {}),
@@ -87,7 +92,7 @@ export function Editor({
         key={spellCheck ? 'spellcheck-on' : 'spellcheck-off'}
         ref={textareaRef}
         className="editor-textarea"
-        lang="en-US"
+        lang={spellCheckLanguage}
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect={spellCheck ? 'on' : 'off'}
@@ -122,15 +127,22 @@ export function Editor({
           onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
         }}
         spellCheck={spellCheck}
-        aria-label="Markdown editor"
+        aria-label="Markdown source editor"
       />
       {showSeparator && (
         <div
           className="separator"
           onMouseDown={onSeparatorMouseDown}
-          onTouchStart={onSeparatorTouchStart}
-          aria-label="Resize separator"
+                    onTouchStart={onSeparatorTouchStart}
+          onKeyDown={onSeparatorKeyDown}
+          aria-label="Resize editor and preview panes"
+          aria-orientation={isColumnLayout ? 'horizontal' : 'vertical'}
+          aria-valuemin={10}
+          aria-valuemax={90}
+          aria-valuenow={editorSize}
+          aria-valuetext={`Editor ${editorSize} percent, preview ${100 - editorSize} percent`}
           role="separator"
+          tabIndex={0}
         />
       )}
       {children}

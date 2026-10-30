@@ -7,13 +7,54 @@ import type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
 import { ToolbarLoadoutEditor } from './ToolbarLoadoutEditor'
 import { InfoInIcon, LightbulbIcon, SettingsIcon, SparklesIcon } from './Icons'
 
+function normalizeSearchText(value: string): string {
+  return value.toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+function editDistance(first: string, second: string): number {
+  const row = Array.from({ length: second.length + 1 }, (_, index) => index)
+  for (let i = 1; i <= first.length; i += 1) {
+    let diagonal = row[0]
+    row[0] = i
+    for (let j = 1; j <= second.length; j += 1) {
+      const above = row[j]
+      row[j] = first[i - 1] === second[j - 1]
+        ? diagonal
+        : Math.min(diagonal + 1, row[j] + 1, row[j - 1] + 1)
+      diagonal = above
+    }
+  }
+  return row[second.length]
+}
+
+const SETTINGS_CATEGORIES = ['Appearance', 'Accessibility', 'Toolbar', 'Editor & Preview', 'Settings manipulation'] as const
+
+function matchesSearch(text: string, query: string): boolean {
+
+  const words = normalizeSearchText(text).split(' ').filter(Boolean)
+  return normalizeSearchText(query).split(' ').filter(Boolean).every((term) => {
+    if (words.some((word) => word.includes(term) || word.startsWith(term))) return true
+    const tolerance = term.length < 4 ? 1 : Math.max(1, Math.floor(term.length * 0.3))
+        return words.some((word) =>
+      editDistance(term, word) <= tolerance ||
+      editDistance(term, word.slice(0, term.length)) <= tolerance
+    )
+
+  })
+}
+
+
 interface InfoModalProps {
   isOpen: boolean
   onClose: () => void
   activeTab: 'settings' | 'tips' | 'info' | 'whatsnew'
   onTabChange: (tab: 'settings' | 'tips' | 'info' | 'whatsnew') => void
-  theme: 'system' | 'light' | 'dark'
+    theme: 'system' | 'light' | 'dark'
   onThemeChange: (theme: 'system' | 'light' | 'dark') => void
+  highContrast: boolean
+  onHighContrastChange: (value: boolean) => void
+  dyslexiaFont: boolean
+  onDyslexiaFontChange: (value: boolean) => void
   highPerformance: boolean
   onHighPerformanceChange: (value: boolean) => void
   showBackdrop: boolean
@@ -30,8 +71,10 @@ interface InfoModalProps {
   onShowPreviewExportButtonChange: (value: boolean) => void
   previewExportButtonPosition: 'top-right' | 'bottom-right'
   onPreviewExportButtonPositionChange: (position: 'top-right' | 'bottom-right') => void
-  spellCheck: boolean
+    spellCheck: boolean
   onSpellCheckChange: (value: boolean) => void
+  spellCheckLanguage: string
+  onSpellCheckLanguageChange: (language: string) => void
     showLineNumbers: boolean
   onShowLineNumbersChange: (value: boolean) => void
     showStatusBar: boolean
@@ -58,8 +101,12 @@ export function InfoModal({
   onClose,
   activeTab,
   onTabChange,
-  theme,
+    theme,
   onThemeChange,
+  highContrast,
+  onHighContrastChange,
+  dyslexiaFont,
+  onDyslexiaFontChange,
   highPerformance,
   onHighPerformanceChange,
   showBackdrop,
@@ -76,8 +123,10 @@ export function InfoModal({
   onShowPreviewExportButtonChange,
   previewExportButtonPosition,
   onPreviewExportButtonPositionChange,
-  spellCheck,
+    spellCheck,
   onSpellCheckChange,
+  spellCheckLanguage,
+  onSpellCheckLanguageChange,
     showLineNumbers,
   onShowLineNumbersChange,
     showStatusBar,
@@ -98,9 +147,18 @@ export function InfoModal({
     onExportSettings,
     onImportSettings,
   }: InfoModalProps): React.JSX.Element | null {
-  const modalRef = useRef<HTMLDivElement | null>(null)
+    const modalRef = useRef<HTMLDivElement | null>(null)
+  const settingsPaneRef = useRef<HTMLDivElement | null>(null)
   const prevFocusedRef = useRef<HTMLElement | null>(null)
   const [currentTip, setCurrentTip] = useState<Tip>(getRandomTip())
+  const [settingsQuery, setSettingsQuery] = useState('')
+    const [settingsResultCount, setSettingsResultCount] = useState(0)
+  const [spellCheckLanguageDraft, setSpellCheckLanguageDraft] = useState(spellCheckLanguage)
+
+  useEffect(() => {
+    setSpellCheckLanguageDraft(spellCheckLanguage)
+  }, [spellCheckLanguage])
+
   const [currentCategory, setCurrentCategory] = useState<{ name: string; emoji: string }>({ 
     name: 'Appearance', emoji: '' })
 
@@ -114,8 +172,35 @@ export function InfoModal({
     }
   }, [activeTab])
 
+  useEffect(() => {
+    const pane = settingsPaneRef.current
+    if (!pane || activeTab !== 'settings') return
+
+    const query = normalizeSearchText(settingsQuery)
+    const searchable = Array.from(pane.querySelectorAll<HTMLElement>('.setting-item, .toolbar-loadout-item'))
+    let visibleCount = 0
+    searchable.forEach((item) => {
+            const group = item.closest('.settings-group')
+      const descriptions = group
+        ? Array.from(group.querySelectorAll<HTMLElement>('small, .toolbar-loadout-hint')).map((element) => element.textContent ?? '').join(' ')
+        : ''
+      const searchableText = `${item.textContent ?? ''} ${descriptions}`
+
+      const visible = !query || matchesSearch(searchableText, query)
+      item.classList.toggle('settings-search-hidden', !visible)
+      if (visible) visibleCount += 1
+    })
+
+    pane.querySelectorAll<HTMLElement>('.settings-group').forEach((group) => {
+      const hasVisibleItem = Boolean(group.querySelector('.setting-item:not(.settings-search-hidden), .toolbar-loadout-item:not(.settings-search-hidden)'))
+      group.classList.toggle('settings-search-hidden', Boolean(query) && !hasVisibleItem)
+    })
+    setSettingsResultCount(visibleCount)
+  }, [activeTab, settingsQuery, theme, accentColor, toolbarButtonOrder, visibleToolbarButtons])
+
   // Track current category based on scroll position
   useEffect(() => {
+
     if (activeTab !== 'settings') return
 
     const handleScroll = (e: Event) => {
@@ -155,9 +240,34 @@ export function InfoModal({
     if (!isOpen) return
     prevFocusedRef.current = document.activeElement as HTMLElement | null
     const modal = modalRef.current
-    const onKey = (e: KeyboardEvent) => {
+        const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !modal) return
+
+            const focusable = Array.from(modal.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden')
+      if (focusable.length === 0) {
+        e.preventDefault()
+        modal.focus()
+        return
+      }
+
+            const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const activeElement = document.activeElement
+      if (!modal.contains(activeElement)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      } else if (e.shiftKey && (activeElement === first || activeElement === modal)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (activeElement === last || activeElement === modal)) {
+        e.preventDefault()
+        first.focus()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -167,6 +277,22 @@ export function InfoModal({
       prevFocusedRef.current?.focus()
     }
   }, [isOpen, onClose])
+
+    const tabOrder = ['settings', 'tips', 'info', 'whatsnew'] as const
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const currentIndex = tabOrder.findIndex((tab) => `info-tab-${tab}` === event.currentTarget.id)
+    let nextIndex = currentIndex
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabOrder.length
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabOrder.length) % tabOrder.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = tabOrder.length - 1
+    else return
+
+    event.preventDefault()
+    const nextTab = tabOrder[nextIndex]
+    onTabChange(nextTab)
+    document.getElementById(`info-tab-${nextTab}`)?.focus()
+  }
 
   if (!isOpen) return null
 
@@ -189,8 +315,12 @@ export function InfoModal({
       >
         <h2 id="info-title">MD-Notepad</h2>
 
-        <div className="modal-tabs">
+        <div className="modal-tabs" role="tablist" aria-label="Information and settings">
           <button
+                        id="info-tab-settings"
+                        aria-controls="info-tabpanel"
+            tabIndex={activeTab === 'settings' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
             className={`tab-button ${activeTab === 'settings' ? 'active' : ''}`}
             onClick={() => onTabChange('settings')}
             aria-selected={activeTab === 'settings'}
@@ -202,6 +332,10 @@ export function InfoModal({
             <span>Settings</span>
           </button>
           <button
+                        id="info-tab-tips"
+                        aria-controls="info-tabpanel"
+            tabIndex={activeTab === 'tips' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
             className={`tab-button ${activeTab === 'tips' ? 'active' : ''}`}
             onClick={() => onTabChange('tips')}
             aria-selected={activeTab === 'tips'}
@@ -213,6 +347,10 @@ export function InfoModal({
             <span>Tips</span>
           </button>
           <button
+                        id="info-tab-info"
+                        aria-controls="info-tabpanel"
+            tabIndex={activeTab === 'info' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
             className={`tab-button ${activeTab === 'info' ? 'active' : ''}`}
             onClick={() => onTabChange('info')}
             aria-selected={activeTab === 'info'}
@@ -224,6 +362,10 @@ export function InfoModal({
             <span>Info</span>
           </button>
           <button
+                        id="info-tab-whatsnew"
+                        aria-controls="info-tabpanel"
+            tabIndex={activeTab === 'whatsnew' ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
             className={`tab-button ${activeTab === 'whatsnew' ? 'active' : ''}`}
             onClick={() => onTabChange('whatsnew')}
             aria-selected={activeTab === 'whatsnew'}
@@ -236,7 +378,7 @@ export function InfoModal({
           </button>
         </div>
 
-        <div className="modal-content">
+        <div className="modal-content" id="info-tabpanel" role="tabpanel" aria-labelledby={`info-tab-${activeTab}`}>
           {activeTab === 'whatsnew' && (
             <div className="tab-pane">
               {patchNotes.map((patch) => (
@@ -270,12 +412,51 @@ export function InfoModal({
             </div>
           )}
           {activeTab === 'settings' && (
-            <div className="tab-pane">
+                        <div className="tab-pane" ref={settingsPaneRef}>
               <div className="settings-sticky-header">
                 <div className="settings-current-category">
-                  <span className="category-name">{currentCategory.name}</span>
+                                    <select
+                    className="category-select"
+                    value={SETTINGS_CATEGORIES.includes(currentCategory.name as typeof SETTINGS_CATEGORIES[number]) ? currentCategory.name : SETTINGS_CATEGORIES[0]}
+                    aria-label="Jump to settings category"
+                    onChange={(event) => {
+                      const category = event.target.value
+                      const header = Array.from(settingsPaneRef.current?.querySelectorAll<HTMLElement>('.settings-category-header h3') ?? [])
+                        .find((heading) => heading.textContent?.trim() === category)
+                        ?.closest<HTMLElement>('.settings-category-header')
+                      const modal = modalRef.current
+                      if (!header || !modal) return
+                      const modalRect = modal.getBoundingClientRect()
+                      const headerRect = header.getBoundingClientRect()
+                      const stickyHeader = settingsPaneRef.current?.querySelector<HTMLElement>('.settings-sticky-header')
+                      const offset = stickyHeader?.getBoundingClientRect().height ?? 0
+                      modal.scrollTo({
+                        top: modal.scrollTop + headerRect.top - modalRect.top - offset,
+                        behavior: 'smooth',
+                      })
+                      setCurrentCategory({ name: category, emoji: '' })
+                    }}
+                  >
+                    {SETTINGS_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                  <label className="settings-search">
+
+                    <span className="settings-search-icon" aria-hidden="true">⌕</span>
+                    <input
+                      type="search"
+                      value={settingsQuery}
+                      onChange={(event) => setSettingsQuery(event.target.value)}
+                      placeholder="Search settings..."
+                      aria-label="Search settings by name or description"
+                    />
+                    {settingsQuery && (
+                      <button type="button" className="settings-search-clear" onClick={() => setSettingsQuery('')} aria-label="Clear settings search">×</button>
+                    )}
+                  </label>
+                  {settingsQuery && <span className="settings-search-count" aria-live="polite">{settingsResultCount} found</span>}
                 </div>
               </div>
+
               <div className="settings-category-header">
                 <h3 className="settings-category-title">Appearance</h3>
                 <p className="settings-category-desc">Customize theme, colors, and visual effects</p>
@@ -367,8 +548,37 @@ export function InfoModal({
                 
                 <div className="settings-section-divider"></div>
 
-              <div className="settings-category-header">
-                <h3 className="settings-category-title">Toolbar</h3>
+                <div className="settings-category-header">
+                  <h3 className="settings-category-title">Accessibility</h3>
+                  <p className="settings-category-desc">Adjust contrast and typography to make the app easier to use</p>
+                </div>
+                <div className="settings-group">
+                  <label className="setting-item">
+                    <input
+                      type="checkbox"
+                      checked={highContrast}
+                      onChange={(event) => onHighContrastChange(event.target.checked)}
+                      className="checkbox-input"
+                    />
+                    <span className="checkbox-label">High Contrast Mode</span>
+                  </label>
+                  <small>Uses stronger colors and clearer borders throughout the interface.</small>
+                  <label className="setting-item" style={{ marginTop: '0.75rem' }}>
+                    <input
+                      type="checkbox"
+                      checked={dyslexiaFont}
+                      onChange={(event) => onDyslexiaFontChange(event.target.checked)}
+                      className="checkbox-input"
+                    />
+                    <span className="checkbox-label">Dyslexia-Friendly Font</span>
+                  </label>
+                  <small>Applies the bundled OpenDyslexic font with a sans-serif fallback. Font preferences differ, so choose what works best for you.</small>
+                </div>
+
+                <div className="settings-section-divider"></div>
+
+                <div className="settings-category-header">
+                  <h3 className="settings-category-title">Toolbar</h3>
                 <p className="settings-category-desc">Choose which markdown style buttons appear and in which order</p>
               </div>
               <div className="settings-group">
@@ -409,10 +619,37 @@ export function InfoModal({
                   />
                   <span className="checkbox-label">Enable Spell Checking</span>
                 </label>
+                                <label className="setting-item" style={{ marginTop: '0.75rem' }}>
+                                  <span className="checkbox-label">Spell-check language (BCP 47)</span>
+                                  <input
+                                    type="text"
+                                    className="theme-select"
+                                    value={spellCheckLanguageDraft}
+                                    placeholder="e.g. en-US, fr-FR, zh-Hans"
+                                    aria-label="Spell-check language tag"
+                                    autoCapitalize="off"
+                                    spellCheck={false}
+                                    onChange={(event) => setSpellCheckLanguageDraft(event.target.value)}
+                                    onBlur={() => {
+                                      try {
+                                        const normalized = Intl.getCanonicalLocales(spellCheckLanguageDraft.trim())[0]
+                                        if (normalized) {
+                                          setSpellCheckLanguageDraft(normalized)
+                                          onSpellCheckLanguageChange(normalized)
+                                        } else {
+                                          setSpellCheckLanguageDraft(spellCheckLanguage)
+                                        }
+                                      } catch {
+                                        setSpellCheckLanguageDraft(spellCheckLanguage)
+                                      }
+                                    }}
+                                  />
+                                </label>
+                                <small>Uses the selected browser/system dictionary when available. Enter a language tag such as fr, es-MX, or zh-Hans.</small>
                                 <label className="setting-item">
-                  <input
-                    type="checkbox"
-                    checked={showLineNumbers}
+                                  <input
+                                    type="checkbox"
+                                    checked={showLineNumbers}
                     onChange={(e) => onShowLineNumbersChange(e.target.checked)}
                     className="checkbox-input"
                   />

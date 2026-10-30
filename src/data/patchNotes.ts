@@ -15,11 +15,49 @@ export interface PatchEntry {
 
 export const patchNotes: PatchNote[] = [
   {
+    version: '2.3.0',
+    title: 'The Visual Cue',
+    date: 'November 2026',
+    defaultOpen: true,
+    badges: ['current'],
+    entries: [
+      {
+        badge: 'major',
+        title: 'Search engine:',
+        description: 'adds a search engine for settings. They grow extremely fast and it\'s hard to find a specific one. Now you can search for them by name or description'
+      },
+      {
+        badge: 'major',
+        title: 'Accessibility options:',
+        description: 'added several options for accessibility: dyslexia font, high contrast mode, screenreader support and more. They are located in the accessibility category of settings modal window'
+      },
+      {
+        badge: 'new',
+        title: 'Instant link to setting category:',
+        description: 'now category header that initially designed for navigation allows to instantly open a specific category in settings modal window'
+      },
+      {
+        badge: 'new',
+        title: 'Crossed text:',
+        description: 'added new style that allows to cross text out. It\'s a non-markdown style and could be incompatible with other MD readers and editors'
+      },
+      {
+        badge: 'new',
+        title: 'Spell-checking dictionary:',
+        description: 'added an option to select a spell-checking dictionary for the editor. It allows to choose a language for spell-checking and it will be applied to the editor and preview panes'
+      },
+      {
+        badge: 'improved',
+        title: 'Bugfixes:',
+        description: 'Fixed some bugs and visual issues occurred in previous updates'
+      }
+    ]
+  },
+  {
     version: '2.2.0',
     title: 'The Modulo Zero',
     date: 'October 2026',
-    defaultOpen: true,
-    badges: ['current'],
+    badges: [],
     entries: [
       {
         badge: 'major',

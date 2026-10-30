@@ -142,6 +142,8 @@
 .preview--editable .markdown-syntax-strong::after { content: '**'; }
 .preview--editable .markdown-syntax-em::before,
 .preview--editable .markdown-syntax-em::after { content: '*'; }
+.preview--editable .markdown-syntax-del::before,
+.preview--editable .markdown-syntax-del::after { content: '~~'; }
 .preview--editable .markdown-syntax-code:not(pre code)::before,
 .preview--editable .markdown-syntax-code:not(pre code)::after { content: '`'; }
 .preview--editable .spoiler::before,
@@ -156,6 +158,8 @@
 .preview--editable .markdown-syntax-strong::after,
 .preview--editable .markdown-syntax-em::before,
 .preview--editable .markdown-syntax-em::after,
+.preview--editable .markdown-syntax-del::before,
+.preview--editable .markdown-syntax-del::after,
 .preview--editable .markdown-syntax-code::before,
 .preview--editable .markdown-syntax-code::after,
 .preview--editable .markdown-syntax-blockquote::before,
@@ -174,6 +178,8 @@
 .preview--editable .markdown-syntax-strong::after,
 .preview--editable .markdown-syntax-em::before,
 .preview--editable .markdown-syntax-em::after,
+.preview--editable .markdown-syntax-del::before,
+.preview--editable .markdown-syntax-del::after,
 .preview--editable .markdown-syntax-code:not(pre code)::before,
 .preview--editable .markdown-syntax-code:not(pre code)::after,
 .preview--editable .markdown-syntax-blockquote::before,
@@ -266,6 +272,8 @@
 .preview--editable:focus-within .markdown-syntax-strong.markdown-syntax-active::after { content: '**'; }
 .preview--editable:focus-within .markdown-syntax-em.markdown-syntax-active::before,
 .preview--editable:focus-within .markdown-syntax-em.markdown-syntax-active::after { content: '*'; }
+.preview--editable:focus-within .markdown-syntax-del.markdown-syntax-active::before,
+.preview--editable:focus-within .markdown-syntax-del.markdown-syntax-active::after { content: '~~'; }
 .preview--editable:focus-within .markdown-syntax-code.markdown-syntax-active:not(pre code)::before,
 .preview--editable:focus-within .markdown-syntax-code.markdown-syntax-active:not(pre code)::after { content: '`'; }
 .preview--editable .spoiler::before,
@@ -533,4 +541,3 @@
   outline: 2px solid rgba(168, 181, 255, 0.8);
   outline-offset: 2px;
 }
-
