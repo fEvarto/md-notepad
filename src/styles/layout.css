@@ -64,7 +64,7 @@
   order: 2;
 }
 
-:root[data-split-direction="vertical"] .editor-main > .editor-textarea,
+:root[data-split-direction="vertical"] .editor-main > .editor-surface,
 :root[data-split-direction="vertical"] .editor-main > .editor-line-numbers {
   order: 3;
 }

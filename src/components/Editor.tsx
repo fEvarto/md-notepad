@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react'
+import { SpellCheckOverlay } from './SpellCheckOverlay'
+import type { Diagnostic } from '../spellcheck/checker'
 
 interface EditorProps {
   value: string
@@ -12,7 +14,9 @@ interface EditorProps {
   containerRef: React.RefObject<HTMLDivElement | null>
   showSeparator?: boolean
   spellCheck?: boolean
+  nativeSpellCheck?: boolean
   spellCheckLanguage?: string
+  diagnostics?: Diagnostic[]
   showLineNumbers?: boolean
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -31,7 +35,9 @@ export function Editor({
   containerRef,
   showSeparator = true,
   spellCheck = false,
+  nativeSpellCheck = false,
   spellCheckLanguage = 'en',
+  diagnostics = [],
   showLineNumbers = false,
   onCursorPositionChange,
   onSelectionChange,
@@ -88,14 +94,8 @@ export function Editor({
           ))}
         </div>
       )}
-      <textarea
-        key={spellCheck ? 'spellcheck-on' : 'spellcheck-off'}
-        ref={textareaRef}
-        className="editor-textarea"
-        lang={spellCheckLanguage}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect={spellCheck ? 'on' : 'off'}
+      <div
+        className="editor-surface"
         style={
           isColumnLayout
             ? {
@@ -108,27 +108,43 @@ export function Editor({
                 flex: `0 0 calc(${editorSize}% - var(--line-numbers-width))`,
               }
         }
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value)
-          onCursorPositionChange?.(e.target.selectionStart)
-          onSelectionChange?.(e.target.selectionStart, e.target.selectionEnd)
-        }}
-        onSelect={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        onKeyUp={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        onMouseUp={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        spellCheck={spellCheck}
-        aria-label="Markdown source editor"
-      />
+      >
+        {spellCheck && (
+          <SpellCheckOverlay
+            text={value}
+            diagnostics={diagnostics}
+            textareaRef={textareaRef}
+          />
+        )}
+        <textarea
+          ref={textareaRef}
+          className="editor-textarea"
+          lang={spellCheckLanguage}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect={nativeSpellCheck ? 'on' : 'off'}
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value)
+            onCursorPositionChange?.(e.target.selectionStart)
+            onSelectionChange?.(e.target.selectionStart, e.target.selectionEnd)
+          }}
+          onSelect={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          onKeyUp={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          onMouseUp={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          spellCheck={nativeSpellCheck}
+          aria-label="Markdown source editor"
+        />
+      </div>
       {showSeparator && (
         <div
           className="separator"

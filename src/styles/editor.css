@@ -1,6 +1,18 @@
 /* Editor and Preview styles */
+.editor-surface {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .editor-textarea {
-  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
   border: none;
   resize: none;
   outline: none;
@@ -13,6 +25,82 @@
   box-sizing: border-box;
   min-width: 0;
   scrollbar-gutter: stable;
+}
+
+/* Underline layer shared by the source editor and the in-preview editor.
+   Text is transparent; only the wavy diagnostic underlines are painted. */
+.spellcheck-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  height: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', 'Segoe UI Mono', monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+
+.spellcheck-overlay--preview {
+  padding: 0;
+  word-break: break-word;
+}
+
+.spellcheck-mark {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+}
+
+.spellcheck-mark--spelling {
+  text-decoration-color: #ff6363;
+}
+
+.spellcheck-mark--grammar {
+  text-decoration-color: #f0a020;
+}
+
+.spellcheck-mark--syntax {
+  text-decoration-color: #b18cff;
+}
+
+:root[data-theme="light"] .spellcheck-mark--spelling {
+  text-decoration-color: #d92d20;
+}
+
+:root[data-theme="light"] .spellcheck-mark--grammar {
+  text-decoration-color: #b54708;
+}
+
+:root[data-theme="light"] .spellcheck-mark--syntax {
+  text-decoration-color: #6941c6;
+}
+
+:root[data-high-contrast="enabled"] .spellcheck-mark--spelling {
+  text-decoration-color: #ff3b3b;
+}
+
+:root[data-high-contrast="enabled"] .spellcheck-mark--grammar {
+  text-decoration-color: #ffcc00;
+}
+
+:root[data-high-contrast="enabled"] .spellcheck-mark--syntax {
+  text-decoration-color: #00e5ff;
+}
+
+:root[data-dyslexia-font="enabled"] .spellcheck-overlay {
+  font-family: "OpenDyslexic", sans-serif;
 }
 
 .editor-line-numbers {

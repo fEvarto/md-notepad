@@ -625,7 +625,7 @@ export function InfoModal({
                                     type="text"
                                     className="theme-select"
                                     value={spellCheckLanguageDraft}
-                                    placeholder="e.g. en-US, fr-FR, zh-Hans"
+                                    placeholder="e.g. en-US, fr-FR, pt-BR"
                                     aria-label="Spell-check language tag"
                                     autoCapitalize="off"
                                     spellCheck={false}
@@ -645,7 +645,14 @@ export function InfoModal({
                                     }}
                                   />
                                 </label>
-                                <small>Uses the selected browser/system dictionary when available. Enter a language tag such as fr, es-MX, or zh-Hans.</small>
+                                <small>
+                                  Spelling, grammar, and Markdown syntax issues are underlined in the editor.
+                                  English, English (UK), French, German, and Spanish dictionaries are bundled;
+                                  Dutch, Russian, Polish, Ukrainian, Swedish, Czech, Danish, Romanian, Slovak,
+                                  Slovenian, Turkish, and Bulgarian are downloaded on first use and cached locally.
+                                  Other languages use your browser's native spell checker.
+                                  Enter a language tag such as fr, es-MX, or pt-BR.
+                                </small>
                                 <label className="setting-item">
                                   <input
                                     type="checkbox"

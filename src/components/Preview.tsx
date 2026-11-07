@@ -4,7 +4,9 @@ import remarkGfm from 'remark-gfm'
 import remarkBreaks from 'remark-breaks'
 import rehypeRaw from 'rehype-raw'
 import { ExportIcon } from './Icons'
+import { SpellCheckOverlay } from './SpellCheckOverlay'
 import type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
+import type { Diagnostic } from '../spellcheck/checker'
 
 // Syntax highlighting is only needed for fenced code blocks. Keep its large
 // language/style bundle out of the critical startup path until it is actually
@@ -33,7 +35,9 @@ interface PreviewProps {
   editable?: boolean
   onChange?: (value: string) => void
   spellCheck?: boolean
+  nativeSpellCheck?: boolean
   spellCheckLanguage?: string
+  diagnostics?: Diagnostic[]
   textareaRef?: React.RefObject<HTMLTextAreaElement | null>
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -292,7 +296,9 @@ export function Preview({
   editable = false,
   onChange,
   spellCheck = false,
+  nativeSpellCheck = false,
   spellCheckLanguage = 'en',
+  diagnostics = [],
   textareaRef,
   onCursorPositionChange,
   onSelectionChange,
@@ -342,6 +348,14 @@ export function Preview({
           <div className="preview-editor-rendered" aria-hidden="true">
             <MarkdownContent value={renderedValue} activeStart={activeStart} activeEnd={activeEnd} editable={editable} />
           </div>
+          {spellCheck && textareaRef && (
+            <SpellCheckOverlay
+              text={value}
+              diagnostics={diagnostics}
+              textareaRef={textareaRef}
+              variant="preview"
+            />
+          )}
           <textarea
             ref={textareaRef}
             className="preview-editor-source"
@@ -370,7 +384,7 @@ export function Preview({
               onCursorPositionChange?.(nextIndex)
               onSelectionChange?.(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
             }}
-            spellCheck={spellCheck}
+            spellCheck={nativeSpellCheck}
             aria-label="Markdown source editor in formatted preview"
           />
         </div>

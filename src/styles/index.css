@@ -106,7 +106,6 @@
 
 :root[data-high-contrast="enabled"] .settings-group small,
 :root[data-high-contrast="enabled"] .settings-category-header,
-:root[data-high-contrast="enabled"] .status-label,
 :root[data-high-contrast="enabled"] .status-value {
   color: var(--contrast-foreground);
 }
