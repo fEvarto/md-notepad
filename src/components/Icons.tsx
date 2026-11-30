@@ -1,20 +1,3 @@
-<<<<<<< HEAD
-export { BlockquoteIcon, BoldIcon } from './icons/MarkdownIcons'
-export { CheckIcon, CloseIcon } from './icons/UtilityIcons'
-export { CodeBlockIcon, CodeIcon } from './icons/MarkdownIcons'
-export { EditIcon } from './icons/UtilityIcons'
-export { ExportIcon } from './icons/AppIcons'
-export { Heading2Icon, HeadingIcon } from './icons/MarkdownIcons'
-export { ImageIcon, ItalicIcon } from './icons/MarkdownIcons'
-export { InfoIcon, InfoInIcon } from './icons/AppIcons'
-export { LightbulbIcon } from './icons/AppIcons'
-export { LinkIcon, ListIcon } from './icons/MarkdownIcons'
-export { PaletteIcon, PreviewIcon } from './icons/UtilityIcons'
-export { RefreshIcon } from './icons/UtilityIcons'
-export { SettingsIcon, SparklesIcon } from './icons/AppIcons'
-export { SpoilerIcon, StrikethroughIcon } from './icons/MarkdownIcons'
-export { TableIcon } from './icons/MarkdownIcons'
-=======
 import type { SVGProps } from 'react'
 
 function iconProps(props: SVGProps<SVGSVGElement>): SVGProps<SVGSVGElement> {
@@ -312,4 +295,3 @@ export function IssuesIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
->>>>>>> feature/spellcheck-status-icons

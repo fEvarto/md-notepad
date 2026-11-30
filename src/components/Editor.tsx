@@ -1,10 +1,7 @@
 import React, { useEffect, useRef } from 'react'
-<<<<<<< HEAD
-import { translate, type AppLanguage } from '../i18n'
-=======
 import { SpellCheckOverlay } from './SpellCheckOverlay'
 import type { Diagnostic } from '../spellcheck/checker'
->>>>>>> feature/spellcheck-status-icons
+import { translate, type AppLanguage } from '../i18n'
 
 interface EditorProps {
   value: string
@@ -20,11 +17,8 @@ interface EditorProps {
   spellCheck?: boolean
   nativeSpellCheck?: boolean
   spellCheckLanguage?: string
-<<<<<<< HEAD
-  language: AppLanguage
-=======
   diagnostics?: Diagnostic[]
->>>>>>> feature/spellcheck-status-icons
+  language: AppLanguage
   showLineNumbers?: boolean
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -45,11 +39,8 @@ export function Editor({
   spellCheck = false,
   nativeSpellCheck = false,
   spellCheckLanguage = 'en',
-<<<<<<< HEAD
-  language,
-=======
   diagnostics = [],
->>>>>>> feature/spellcheck-status-icons
+  language,
   showLineNumbers = false,
   onCursorPositionChange,
   onSelectionChange,
@@ -120,29 +111,6 @@ export function Editor({
                 flex: `0 0 calc(${editorSize}% - var(--line-numbers-width))`,
               }
         }
-<<<<<<< HEAD
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value)
-          onCursorPositionChange?.(e.target.selectionStart)
-          onSelectionChange?.(e.target.selectionStart, e.target.selectionEnd)
-        }}
-        onSelect={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        onKeyUp={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        onMouseUp={(e) => {
-          onCursorPositionChange?.(e.currentTarget.selectionStart)
-          onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
-        }}
-        spellCheck={spellCheck}
-        aria-label={translate(language, 'Markdown source editor')}
-      />
-=======
       >
         {spellCheck && (
           <SpellCheckOverlay
@@ -177,10 +145,9 @@ export function Editor({
             onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
           }}
           spellCheck={nativeSpellCheck}
-          aria-label="Markdown source editor"
+          aria-label={translate(language, 'Markdown source editor')}
         />
       </div>
->>>>>>> feature/spellcheck-status-icons
       {showSeparator && (
         <div
           className="separator"
@@ -192,7 +159,7 @@ export function Editor({
           aria-valuemin={10}
           aria-valuemax={90}
           aria-valuenow={editorSize}
-          aria-valuetext={translate(language, 'Editor {editorSize} percent, preview {previewSize} percent').replace('{editorSize}', String(editorSize)).replace('{previewSize}', String(100 - editorSize))}
+          aria-valuetext={`Editor ${editorSize} percent, preview ${100 - editorSize} percent`}
           role="separator"
           tabIndex={0}
         />

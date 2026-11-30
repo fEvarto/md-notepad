@@ -296,13 +296,9 @@ function App(): React.JSX.Element {
             isColumnLayout={isColumnLayout}
             isStandalone
             editable
-<<<<<<< HEAD
             language={language}
-                        spellCheck={spellCheck}
-=======
             spellCheck={spellCheck}
             nativeSpellCheck={nativeSpellCheck}
->>>>>>> feature/spellcheck-status-icons
             spellCheckLanguage={spellCheckLanguage}
             diagnostics={diagnostics}
             onChange={setValue}

@@ -106,6 +106,19 @@ export function SettingsTab({
                 <p className="settings-category-desc">{t('Customize theme, colors, and visual effects')}</p>
               </div>
               <div className="settings-group">
+                <label className="setting-item" style={{ marginTop: '1rem' }}>
+                  <span className="checkbox-label" style={{ display: 'block', marginBottom: '0.5rem' }}>{t('Interface Language')}</span>
+                  <select
+                    value={language}
+                    onChange={(event) => onLanguageChange(event.target.value as AppLanguage)}
+                    className="theme-select"
+                    aria-label={t('Interface Language')}
+                  >
+                    {APP_LANGUAGES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </select>
+                </label>
+                <small>{t('Choose the language used throughout the app interface.')}</small>
+                
                 <label className="setting-item">
                   <span className="checkbox-label" style={{ display: 'block', marginBottom: '0.5rem' }}>{t('Custom Theme')}</span>
                   <select
@@ -115,7 +128,7 @@ export function SettingsTab({
                     aria-label={t('Custom Theme')}
                   >
                     <option value="none">{t('None (Theme + Accent Color)')}</option>
-                    <option value="christmas">🎄 {t('Christmas')}</option>
+                    <option value="christmas">{t('Christmas')}</option>
                   </select>
                 </label>
                 <small>{t('A custom theme replaces the Theme and Accent Color settings while it is active. Your choices return when you select None.')}</small>
@@ -134,19 +147,6 @@ export function SettingsTab({
                   </select>
                 </label>
                 <small>{t('System Theme follows your device settings')}</small>
-
-                <label className="setting-item" style={{ marginTop: '1rem' }}>
-                  <span className="checkbox-label" style={{ display: 'block', marginBottom: '0.5rem' }}>{t('Interface Language')}</span>
-                  <select
-                    value={language}
-                    onChange={(event) => onLanguageChange(event.target.value as AppLanguage)}
-                    className="theme-select"
-                    aria-label={t('Interface Language')}
-                  >
-                    {APP_LANGUAGES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                  </select>
-                </label>
-                <small>{t('Choose the language used throughout the app interface.')}</small>
 
                 <label className="setting-item" style={{ marginTop: '1rem' }}>
                   <span className="checkbox-label" style={{ display: 'block', marginBottom: '0.5rem' }}>{t('Accent Color')}</span>
