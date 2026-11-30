@@ -1,4 +1,4 @@
-export { useSettings } from './useSettings'
-export { useResponsiveLayout } from './useResponsiveLayout'
 export { useResizer } from './useResizer'
+export { useResponsiveLayout } from './useResponsiveLayout'
+export { useSettings } from './useSettings'
 export { useTextEditor } from './useTextEditor'

@@ -63,6 +63,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary, #a8b5ff) 15%, transparent);
 }
 
+.theme-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .theme-select option {
   background: #1a1a1a;
   color: #fff;

@@ -15,11 +15,49 @@ export interface PatchEntry {
 
 export const patchNotes: PatchNote[] = [
   {
+    version: '2.4.0',
+    title: 'The Local (One) Changes',
+    date: 'December 2026',
+    defaultOpen: true,
+    badges: ['current'],
+    entries: [
+      {
+        badge: 'major',
+        title: 'Localizations:',
+        description: 'added localisations into an interface. Currently there are only two new languages, German and French, but the new ones will be appearing with each update.'
+      },
+      {
+        badge: 'new',
+        title: 'Custom themes:',
+        description: 'introducing custom themes for the app. It can be applied instead of combo "Theme + Accent color" for the appearance. For the arriving Christmas, X-Mas theme has been added'
+      },
+      {
+        badge: 'reworked',
+        title: 'Better dictionary:',
+        description: 'Fully functioning dictionary and spell-checking system. Now it properly works with any language you set in the settings. Choosing a language is now available in the status bar in desktop, but on other devices it is still available in settings.'
+      },
+      {
+        badge: 'improved',
+        title: 'Status bar icons:',
+        description: 'now all pieces of status bar information have specific icons for clearer understanding'
+      },
+      {
+        badge: 'improved',
+        title: 'Architecture and code structure:',
+        description: 'huge code structure optimization was done for easier maintenance and development'
+      },
+      {
+        badge: 'improved',
+        title: 'Optimization and bugfixes:',
+        description: 'Even further improved app optimization to prepare for further huge updates and fixed some bugs and visual issues occurred in previous updates'
+      }
+    ]
+  },
+  {
     version: '2.3.0',
     title: 'The Visual Cue',
     date: 'November 2026',
-    defaultOpen: true,
-    badges: ['current'],
+    badges: [],
     entries: [
       {
         badge: 'major',

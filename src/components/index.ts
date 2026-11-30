@@ -1,5 +1,6 @@
-export { Toolbar } from './Toolbar'
+export { CollapsibleSection } from './CollapsibleSection'
 export { Editor } from './Editor'
 export { Preview } from './Preview'
-export { CollapsibleSection } from './CollapsibleSection'
 export { StatusBar } from './StatusBar'
+export { Toolbar } from './Toolbar'
+export { Tooltip } from './Tooltip'

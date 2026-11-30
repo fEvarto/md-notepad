@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { translate, type AppLanguage } from '../i18n'
 
 interface EditorProps {
   value: string
@@ -13,6 +14,7 @@ interface EditorProps {
   showSeparator?: boolean
   spellCheck?: boolean
   spellCheckLanguage?: string
+  language: AppLanguage
   showLineNumbers?: boolean
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -32,6 +34,7 @@ export function Editor({
   showSeparator = true,
   spellCheck = false,
   spellCheckLanguage = 'en',
+  language,
   showLineNumbers = false,
   onCursorPositionChange,
   onSelectionChange,
@@ -127,7 +130,7 @@ export function Editor({
           onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
         }}
         spellCheck={spellCheck}
-        aria-label="Markdown source editor"
+        aria-label={translate(language, 'Markdown source editor')}
       />
       {showSeparator && (
         <div
@@ -135,12 +138,12 @@ export function Editor({
           onMouseDown={onSeparatorMouseDown}
                     onTouchStart={onSeparatorTouchStart}
           onKeyDown={onSeparatorKeyDown}
-          aria-label="Resize editor and preview panes"
+          aria-label={translate(language, 'Resize editor and preview panes')}
           aria-orientation={isColumnLayout ? 'horizontal' : 'vertical'}
           aria-valuemin={10}
           aria-valuemax={90}
           aria-valuenow={editorSize}
-          aria-valuetext={`Editor ${editorSize} percent, preview ${100 - editorSize} percent`}
+          aria-valuetext={translate(language, 'Editor {editorSize} percent, preview {previewSize} percent').replace('{editorSize}', String(editorSize)).replace('{previewSize}', String(100 - editorSize))}
           role="separator"
           tabIndex={0}
         />

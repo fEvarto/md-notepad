@@ -20,6 +20,7 @@ import {
   reorderToolbarButtons,
   toggleToolbarButton,
 } from '../utils/toolbarButtons'
+import { translate, type AppLanguage } from '../i18n'
 
 const TOOLBAR_BUTTON_SHORTCUTS: Record<ToolbarStyleButtonId, string> = {
   bold: 'Ctrl/Cmd + B',
@@ -42,6 +43,7 @@ interface ToolbarLoadoutEditorProps {
   visibleButtons: ToolbarStyleButtonId[]
   onButtonOrderChange: (order: ToolbarStyleButtonId[]) => void
   onVisibleButtonsChange: (buttons: ToolbarStyleButtonId[]) => void
+  language: AppLanguage
 }
 
 function ToolbarButtonIcon({ id }: { id: ToolbarStyleButtonId }): React.JSX.Element {
@@ -82,7 +84,9 @@ export function ToolbarLoadoutEditor({
   visibleButtons,
   onButtonOrderChange,
   onVisibleButtonsChange,
+  language,
 }: ToolbarLoadoutEditorProps): React.JSX.Element {
+  const t = (text: string) => translate(language, text)
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
   const visibleSet = new Set(visibleButtons)
@@ -100,14 +104,13 @@ export function ToolbarLoadoutEditor({
 
   return (
     <div className="toolbar-loadout-editor">
-      <p className="toolbar-loadout-label">Style buttons shown in toolbar</p>
+      <p className="toolbar-loadout-label">{t('Style buttons shown in toolbar')}</p>
 
       <p className="toolbar-loadout-hint">
-        Toggle buttons on/off to choose which appear in the toolbar.
-        Drag to reorder them. Export and settings buttons are always shown. Amount of buttons shown in toolbar is limited by window width, so some buttons may be hidden if there are too many.
+        {t('Toggle buttons on/off to choose which appear in the toolbar. Drag to reorder them. Export and settings buttons are always shown. Amount of buttons shown in toolbar is limited by window width, so some buttons may be hidden if there are too many.')}
       </p>
 
-      <ul className="toolbar-loadout-list" aria-label="Toolbar style button order">
+        <ul className="toolbar-loadout-list" aria-label={t('Toolbar style button order')}>
         {buttonOrder.map((id, index) => {
           const isVisible = visibleSet.has(id)
           return (
@@ -145,7 +148,7 @@ export function ToolbarLoadoutEditor({
               <span className="toolbar-loadout-item-icon" aria-hidden="true">
                 <ToolbarButtonIcon id={id} />
               </span>
-                            <span className="toolbar-loadout-item-label">{TOOLBAR_BUTTON_LABELS[id]}</span>
+                            <span className="toolbar-loadout-item-label">{t(TOOLBAR_BUTTON_LABELS[id])}</span>
               <span className="toolbar-loadout-item-shortcut">{TOOLBAR_BUTTON_SHORTCUTS[id]}</span>
               <button
                 type="button"
@@ -154,10 +157,10 @@ export function ToolbarLoadoutEditor({
                   isVisible ? 'toolbar-loadout-toggle--on' : 'toolbar-loadout-toggle--off',
                 ].join(' ')}
                 onClick={() => handleToggle(id)}
-                aria-label={`${isVisible ? 'Hide' : 'Show'} ${TOOLBAR_BUTTON_LABELS[id]}`}
+                aria-label={`${t(isVisible ? 'Hide' : 'Show')} ${t(TOOLBAR_BUTTON_LABELS[id])}`}
                 aria-pressed={isVisible}
               >
-                {isVisible ? 'On' : 'Off'}
+                {t(isVisible ? 'On' : 'Off')}
               </button>
             </li>
           )

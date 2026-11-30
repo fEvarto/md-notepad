@@ -1,0 +1,8 @@
+export { InfoTab } from './InfoTab'
+export { SETTINGS_CATEGORIES } from './settingsSearch'
+export { SettingsTab } from './SettingsTab'
+export { TipsTab } from './TipsTab'
+export { WhatsNewTab } from './WhatsNewTab'
+export { useModalFocus } from './useModalFocus'
+export { useSettingsCategory } from './useSettingsCategory'
+export { useSettingsSearch } from './useSettingsSearch'

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Tooltip } from './Tooltip'
+import { translate, type AppLanguage } from '../i18n'
 
 interface StatusBarProps {
   text: string
@@ -12,6 +13,7 @@ interface StatusBarProps {
   onSpellCheckToggle: () => void
   onManualPreviewUpdate: () => void
   onSwitchPreviewPanel: () => void
+  language: AppLanguage
 }
 
 interface FileStats {
@@ -23,7 +25,7 @@ interface FileStats {
   fileSize: string
 }
 
-function getFileStats(text: string, cursorPosition: number): FileStats {
+function getFileStats(text: string, cursorPosition: number, language: AppLanguage): FileStats {
   // Word count (split by whitespace and filter empty strings)
   const wordCount = text
     .trim()
@@ -35,7 +37,8 @@ function getFileStats(text: string, cursorPosition: number): FileStats {
 
   // Estimated reading time (200 words per minute average)
   const readingTimeMinutes = Math.ceil(wordCount / 200)
-  const readingTime = readingTimeMinutes < 1 ? '< 1 min' : `${readingTimeMinutes} min`
+  const minuteLabel = language === 'de' ? 'Min.' : 'min'
+  const readingTime = readingTimeMinutes < 1 ? (language === 'de' ? '< 1 Min.' : '< 1 min') : `${readingTimeMinutes} ${minuteLabel}`
 
   // Line and column number
   const textBeforeCursor = text.substring(0, cursorPosition)
@@ -75,53 +78,55 @@ export function StatusBar({
   onSpellCheckToggle,
   onManualPreviewUpdate,
   onSwitchPreviewPanel,
+  language,
 }: StatusBarProps): React.JSX.Element {
-  const [stats, setStats] = useState<FileStats>(getFileStats(text, cursorPosition))
+  const t = (text: string) => translate(language, text)
+  const [stats, setStats] = useState<FileStats>(getFileStats(text, cursorPosition, language))
 
   useEffect(() => {
-    setStats(getFileStats(text, cursorPosition))
-  }, [text, cursorPosition])
+    setStats(getFileStats(text, cursorPosition, language))
+  }, [text, cursorPosition, language])
 
   return (
-    <footer className="status-bar" role="contentinfo" aria-label="Document status and controls">
+      <footer className="status-bar" role="contentinfo" aria-label={t('Document status and controls')}>
       <div className="status-left-group">
         <div className="status-item">
-          <span className="status-label">Words:</span>
+          <span className="status-label">{t('Words:')}</span>
           <span className="status-value">{stats.wordCount}</span>
         </div>
 
         <div className="status-item">
-          <span className="status-label">Chars:</span>
+          <span className="status-label">{t('Chars:')}</span>
           <span className="status-value">{stats.charCount}</span>
         </div>
 
         <div className="status-item">
-          <span className="status-label">Reading Time:</span>
+          <span className="status-label">{t('Reading Time:')}</span>
           <span className="status-value">{stats.readingTime}</span>
         </div>
 
         <div className="status-item">
-          <span className="status-label">Position:</span>
+          <span className="status-label">{t('Position:')}</span>
           <span className="status-value">
             {stats.line}:{stats.column}
           </span>
         </div>
 
         <div className="status-item">
-          <span className="status-label">Size:</span>
+          <span className="status-label">{t('Size:')}</span>
           <span className="status-value">{stats.fileSize}</span>
         </div>
       </div>
 
       <div className="status-right-group">
         {!realTimePreview && (
-          <button className="status-button secondary" onClick={onManualPreviewUpdate} title="Update preview manually" aria-label="Update preview manually">
+          <button className="status-button secondary" onClick={onManualPreviewUpdate} title={t('Update preview manually')} aria-label={t('Update preview manually')}>
             <svg className="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 4v6h6"></path>
               <path d="M20 20v-6h-6"></path>
               <path d="M5 19a9 9 0 1 1 0-14"></path>
             </svg>
-            <Tooltip text="Update preview manually" />
+            <Tooltip text={t('Update preview manually')} />
           </button>
         )}
 
@@ -129,8 +134,8 @@ export function StatusBar({
           <button
             className="status-button secondary"
             onClick={onSwitchPreviewPanel}
-            title={isPreviewActive ? 'Switch to Editor' : 'Switch to Preview'}
-            aria-label={isPreviewActive ? 'Switch to Editor' : 'Switch to Preview'}
+            title={t(isPreviewActive ? 'Switch to Editor' : 'Switch to Preview')}
+            aria-label={t(isPreviewActive ? 'Switch to Editor' : 'Switch to Preview')}
           >
             {isPreviewActive ? (
               <svg className="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -144,15 +149,15 @@ export function StatusBar({
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             )}
-            <Tooltip text={isPreviewActive ? 'Show Editor' : 'Show Preview'} keybind="Ctrl/Cmd+Alt+P" />
+            <Tooltip text={t(isPreviewActive ? 'Show Editor' : 'Show Preview')} keybind="Ctrl/Cmd+Alt+P" />
           </button>
         )}
 
         <button
           className={`status-button ${spellCheck ? 'active' : ''}`}
           onClick={onSpellCheckToggle}
-          title={spellCheck ? 'Disable spell checking' : 'Enable spell checking'}
-          aria-label={spellCheck ? 'Disable spell checking' : 'Enable spell checking'}
+          title={t(spellCheck ? 'Disable spell checking' : 'Enable spell checking')}
+          aria-label={t(spellCheck ? 'Disable spell checking' : 'Enable spell checking')}
           aria-pressed={spellCheck}
         >
           <svg
@@ -169,10 +174,10 @@ export function StatusBar({
             <path d="M4 17h16"></path>
             <path d="M18 17l2 3 3-6"></path>
           </svg>
-          <Tooltip text={spellCheck ? 'Disable spell checking' : 'Enable spell checking'} keybind="Ctrl/Cmd+Alt+S" />
+          <Tooltip text={t(spellCheck ? 'Disable spell checking' : 'Enable spell checking')} keybind="Ctrl/Cmd+Alt+S" />
         </button>
 
-        <div className="status-item status-filename" aria-label={`Filename: ${filename}`}>
+        <div className="status-item status-filename" aria-label={`${t('Filename:')} ${filename}`}>
           <span className="status-value">{filename}</span>
         </div>
       </div>

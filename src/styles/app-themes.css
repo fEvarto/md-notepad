@@ -1,0 +1,149 @@
+/* Custom app themes. They replace the "Theme + Accent color" combination while active.
+   High contrast is loaded after this file in index.css, so it still takes precedence. */
+
+/* Christmas: pine green and deep red glass with gold highlights */
+:root[data-app-theme="christmas"] {
+  --xmas-red: #e63946;
+  --xmas-green: #2fa35f;
+  --xmas-gold: #ffd84d;
+  --accent-primary: #ffd84d;
+  --accent-dark: #e63946;
+  color-scheme: dark;
+  color: #fff7e0;
+  background-color: #0c2618;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(230, 57, 70, 0.35), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(47, 163, 95, 0.35), transparent 42%),
+    linear-gradient(160deg, #0f3d24 0%, #0a2016 55%, #3a0d17 100%);
+  background-attachment: fixed;
+}
+
+:root[data-app-theme="christmas"] .editor-app {
+  position: relative;
+}
+
+/* String of Christmas lights along the top edge */
+:root[data-app-theme="christmas"] .editor-app::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--xmas-red) 0 40px,
+    var(--xmas-gold) 40px 80px,
+    var(--xmas-green) 80px 120px
+  );
+  -webkit-mask: radial-gradient(circle at 10px 4px, #000 3px, transparent 3.5px) 0 0 / 20px 8px repeat-x;
+  mask: radial-gradient(circle at 10px 4px, #000 3px, transparent 3.5px) 0 0 / 20px 8px repeat-x;
+}
+
+:root[data-app-theme="christmas"] .toolbar,
+:root[data-app-theme="christmas"] .status-bar {
+  background: linear-gradient(135deg, rgba(47, 163, 95, 0.22), rgba(230, 57, 70, 0.14));
+  border-color: rgba(255, 216, 77, 0.28);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-app-theme="christmas"] .editor-line-numbers {
+  background: rgba(6, 30, 18, 0.35);
+  border-right-color: rgba(255, 216, 77, 0.18);
+  color: rgba(255, 216, 77, 0.55);
+}
+
+:root[data-app-theme="christmas"] .editor-textarea {
+  caret-color: var(--xmas-gold);
+}
+
+:root[data-app-theme="christmas"] .separator {
+  background: rgba(255, 216, 77, 0.12);
+}
+
+:root[data-app-theme="christmas"] .separator:hover {
+  background: rgba(255, 216, 77, 0.28);
+}
+
+:root[data-app-theme="christmas"] .preview {
+  border-left-color: rgba(255, 216, 77, 0.12);
+}
+
+:root[data-app-theme="christmas"] .preview h1 {
+  color: var(--xmas-gold);
+}
+
+:root[data-app-theme="christmas"] .preview h2 {
+  color: #8fe3ad;
+}
+
+:root[data-app-theme="christmas"] .preview h3 {
+  color: #ff8a8a;
+}
+
+:root[data-app-theme="christmas"] .preview code,
+:root[data-app-theme="christmas"] .preview pre {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+:root[data-app-theme="christmas"] .preview blockquote {
+  border-left-color: var(--xmas-green);
+}
+
+:root[data-app-theme="christmas"] .preview th {
+  background: rgba(47, 163, 95, 0.18);
+}
+
+:root[data-app-theme="christmas"] .modal-overlay {
+  background: rgba(5, 20, 12, 0.55);
+}
+
+:root[data-app-theme="christmas"] .modal {
+  background: linear-gradient(145deg, rgba(20, 74, 44, 0.72), rgba(75, 16, 28, 0.68));
+  border-color: rgba(255, 216, 77, 0.3);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-app-theme="christmas"] .modal h3 {
+  color: var(--xmas-gold);
+}
+
+:root[data-app-theme="christmas"] .modal-tabs {
+  border-bottom-color: rgba(255, 216, 77, 0.2);
+}
+
+:root[data-app-theme="christmas"] .tab-button {
+  border-color: rgba(255, 216, 77, 0.2);
+}
+
+:root[data-app-theme="christmas"] .tab-button.active {
+  background: linear-gradient(135deg, rgba(230, 57, 70, 0.25), rgba(47, 163, 95, 0.2));
+  border-color: rgba(255, 216, 77, 0.35);
+  color: var(--xmas-gold);
+}
+
+:root[data-app-theme="christmas"] button:hover {
+  border-color: rgba(255, 216, 77, 0.55);
+  box-shadow: 0 6px 25px rgba(230, 57, 70, 0.25);
+}
+
+:root[data-app-theme="christmas"] .settings-sticky-header {
+  background: rgba(16, 58, 35, 0.92);
+}
+
+:root[data-app-theme="christmas"] .settings-search {
+  background: rgba(6, 30, 18, 0.4);
+  border-color: rgba(255, 216, 77, 0.25);
+}
+
+:root[data-app-theme="christmas"] .theme-select {
+  background: rgba(6, 30, 18, 0.45);
+  border-color: rgba(255, 216, 77, 0.3);
+}
+
+:root[data-app-theme="christmas"] .theme-select option {
+  background: #0f3d24;
+  color: #fff7e0;
+}
