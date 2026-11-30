@@ -55,10 +55,22 @@
     scrollbar-gutter: stable;
   }
 
-    .editor-textarea {
+  .editor-surface {
     scrollbar-gutter: stable;
     min-width: 0;
     width: 100% !important;
+  }
+
+  .editor-textarea {
+    scrollbar-gutter: stable;
+    min-width: 0;
+    width: 100% !important;
+    padding-left: calc(1rem + var(--line-numbers-width));
+  }
+
+  .spellcheck-overlay {
+    scrollbar-gutter: stable;
+    min-width: 0;
     padding-left: calc(1rem + var(--line-numbers-width));
   }
 
@@ -137,7 +149,8 @@
     font-size: 0.7rem;
   }
 
-  .editor-textarea {
+  .editor-textarea,
+  .spellcheck-overlay {
     font-size: 14px;
     padding: 0.5rem;
   }

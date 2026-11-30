@@ -43,10 +43,35 @@
   white-space: nowrap;
 }
 
-.status-label {
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 500;
-  user-select: none;
+.status-metric {
+  gap: 0.3rem;
+  padding: 0.1rem 0.15rem;
+  border-radius: 4px;
+  cursor: default;
+}
+
+.status-metric-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transition: opacity 160ms ease;
+}
+
+.status-metric:hover .status-metric-icon {
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .status-value {
@@ -167,16 +192,16 @@
   color: rgba(0, 0, 0, 0.6);
 }
 
-[data-theme="light"] .status-label {
-  color: rgba(0, 0, 0, 0.4);
-}
-
 [data-theme="light"] .status-value {
   color: rgba(0, 0, 0, 0.8);
 }
 
 [data-theme="light"] .status-filename .status-value {
   color: rgba(0, 0, 0, 0.6);
+}
+
+:root[data-high-contrast="enabled"] .status-metric-icon {
+  opacity: 1;
 }
 
 [data-theme="light"] .status-button {
@@ -203,6 +228,15 @@
 
   .status-item {
     gap: 0.2rem;
+  }
+
+  .status-metric {
+    gap: 0.2rem;
+  }
+
+  .status-metric-icon {
+    width: 0.85rem;
+    height: 0.85rem;
   }
 
   .status-filename {
@@ -244,11 +278,6 @@
 
   .status-item {
     gap: 0.15rem;
-  }
-
-  /* Hide reading time on very small screens to save space */
-  .status-item:nth-child(3) {
-    display: none;
   }
   .status-left-group {
     gap: 0.4rem;

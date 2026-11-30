@@ -96,7 +96,7 @@ export const TIPS: Tip[] = [
   {
     category: 'Productivity',
     title: 'Spell Checking',
-    content: 'Toggle spell checking in settings (Ctrl/Cmd+Alt+S) to catch typos and improve the quality of your writing.',
+    content: 'Toggle spell checking (Ctrl/Cmd+Alt+S) and choose a dictionary language in settings. Spelling, grammar, and Markdown syntax issues are underlined in red, amber, and purple.',
   },
   {
     category: 'Productivity',

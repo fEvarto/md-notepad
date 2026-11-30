@@ -82,7 +82,7 @@ export const patchNotes: PatchNote[] = [
       {
         badge: 'new',
         title: 'Spell-checking dictionary:',
-        description: 'added an option to select a spell-checking dictionary for the editor. It allows to choose a language for spell-checking and it will be applied to the editor and preview panes'
+        description: 'the editor now checks spelling, grammar, and Markdown syntax against the selected dictionary language. Issues are underlined directly in the source and in-preview editors, and the status bar reports how many are left'
       },
       {
         badge: 'improved',

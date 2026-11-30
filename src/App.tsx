@@ -4,7 +4,8 @@ import { Toolbar, Editor, Preview, StatusBar } from './components'
 const InfoModal = lazy(() =>
   import('./components/InfoModal').then(({ InfoModal: Modal }) => ({ default: Modal }))
 )
-import { useSettings, useResponsiveLayout, useResizer, useTextEditor } from './hooks'
+import { useSettings, useResponsiveLayout, useResizer, useTextEditor, useSpellCheck } from './hooks'
+import { summarizeDiagnostics } from './spellcheck/checker'
 import {
   getVisibleToolbarButtons,
   limitToolbarButtons,
@@ -43,6 +44,14 @@ function App(): React.JSX.Element {
   const { language, theme, highContrast, dyslexiaFont, highPerformance, showBackdrop, showShadow, realTimePreview, previewMode, splitDirection, showPreviewExportButton, previewExportButtonPosition, spellCheck, spellCheckLanguage, showLineNumbers, showStatusBar, swapToolbarAndStatusBar, swapToolbarLayout, appTheme, accentColor, customAccentColor, toolbarButtonOrder, visibleToolbarButtons, setLanguage, setTheme, setAppTheme, setHighContrast, setDyslexiaFont, setHighPerformance, setShowBackdrop, setShowShadow, setRealTimePreview, setPreviewMode, setSplitDirection, setShowPreviewExportButton, setPreviewExportButtonPosition, setSpellCheck, setSpellCheckLanguage, setShowLineNumbers, setShowStatusBar, setSwapToolbarAndStatusBar, setSwapToolbarLayout, setAccentColor, setCustomAccentColor, setToolbarButtonOrder, setVisibleToolbarButtons, resetToDefaults, exportSettingsToFile, importSettingsFromFile } = useSettings()
   const { handleSeparatorMouseDown, handleSeparatorTouchStart } = useResizer(editorSize, setEditorSize, containerRef, splitDirection)
   const { applyWrap, toggleWrap, applySpoiler, toggleSpoiler, applyStrikethrough, toggleStrikethrough, applyLinePrefix, applyLink, applyImage, applyCodeBlock, applyTable, exportMarkdown } = useTextEditor(value, setValue, textareaRef)
+  const {
+    diagnostics,
+    status: spellCheckStatus,
+    dictionaryLabel,
+    error: spellCheckError,
+  } = useSpellCheck(value, spellCheck, spellCheckLanguage)
+  const nativeSpellCheck = spellCheck && (spellCheckStatus === 'unavailable' || spellCheckStatus === 'error')
+  const issueSummary = useMemo(() => summarizeDiagnostics(diagnostics), [diagnostics])
   const maxStyleButtons = useMemo(() => {
     if (isPhoneLayout) return PHONE_MAX_VISIBLE_BUTTONS
     if (isTabletLayout) return TABLET_MAX_VISIBLE_BUTTONS
@@ -287,9 +296,15 @@ function App(): React.JSX.Element {
             isColumnLayout={isColumnLayout}
             isStandalone
             editable
+<<<<<<< HEAD
             language={language}
                         spellCheck={spellCheck}
+=======
+            spellCheck={spellCheck}
+            nativeSpellCheck={nativeSpellCheck}
+>>>>>>> feature/spellcheck-status-icons
             spellCheckLanguage={spellCheckLanguage}
+            diagnostics={diagnostics}
             onChange={setValue}
             textareaRef={textareaRef}
             onCursorPositionChange={setCursorPosition}
@@ -316,7 +331,9 @@ function App(): React.JSX.Element {
           showSeparator={true}
           language={language}
           spellCheck={spellCheck}
+          nativeSpellCheck={nativeSpellCheck}
           spellCheckLanguage={spellCheckLanguage}
+          diagnostics={diagnostics}
           showLineNumbers={showLineNumbers}
           onCursorPositionChange={setCursorPosition}
           onSelectionChange={(start, end) => setSelection({ start, end })}
@@ -337,7 +354,9 @@ function App(): React.JSX.Element {
           showSeparator={false}
           language={language}
           spellCheck={spellCheck}
+          nativeSpellCheck={nativeSpellCheck}
           spellCheckLanguage={spellCheckLanguage}
+          diagnostics={diagnostics}
           showLineNumbers={showLineNumbers}
           onCursorPositionChange={setCursorPosition}
           onSelectionChange={(start, end) => setSelection({ start, end })}
@@ -414,6 +433,10 @@ function App(): React.JSX.Element {
         text={value}
         filename={filename}
         spellCheck={spellCheck}
+        spellCheckStatus={spellCheckStatus}
+        dictionaryLabel={dictionaryLabel}
+        spellCheckError={spellCheckError}
+        issues={issueSummary}
         cursorPosition={cursorPosition}
         onSpellCheckToggle={() => setSpellCheck(!spellCheck)}
         realTimePreview={realTimePreview}

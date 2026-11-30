@@ -1,8 +1,30 @@
 import React, { useDeferredValue } from 'react'
 import { ExportIcon } from './Icons'
+<<<<<<< HEAD
 import { MarkdownContent } from './preview/MarkdownContent'
 import type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
 import { translate, type AppLanguage } from '../i18n'
+=======
+import { SpellCheckOverlay } from './SpellCheckOverlay'
+import type { ToolbarStyleButtonId } from '../utils/toolbarButtons'
+import type { Diagnostic } from '../spellcheck/checker'
+
+// Syntax highlighting is only needed for fenced code blocks. Keep its large
+// language/style bundle out of the critical startup path until it is actually
+// rendered.
+const DeferredSyntaxHighlighter = lazy(async () => {
+  const [{ Prism }, { oneDark }] = await Promise.all([
+    import('react-syntax-highlighter'),
+    import('react-syntax-highlighter/dist/esm/styles/prism'),
+  ])
+
+  return {
+    default: (props: React.ComponentProps<typeof Prism>) => (
+      <Prism style={oneDark} {...props} />
+    ),
+  }
+})
+>>>>>>> feature/spellcheck-status-icons
 
 interface PreviewProps {
   value: string
@@ -15,8 +37,13 @@ interface PreviewProps {
   editable?: boolean
   onChange?: (value: string) => void
   spellCheck?: boolean
+  nativeSpellCheck?: boolean
   spellCheckLanguage?: string
+<<<<<<< HEAD
   language: AppLanguage
+=======
+  diagnostics?: Diagnostic[]
+>>>>>>> feature/spellcheck-status-icons
   textareaRef?: React.RefObject<HTMLTextAreaElement | null>
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -36,8 +63,13 @@ export function Preview({
   editable = false,
   onChange,
   spellCheck = false,
+  nativeSpellCheck = false,
   spellCheckLanguage = 'en',
+<<<<<<< HEAD
   language,
+=======
+  diagnostics = [],
+>>>>>>> feature/spellcheck-status-icons
   textareaRef,
   onCursorPositionChange,
   onSelectionChange,
@@ -88,6 +120,14 @@ export function Preview({
           <div className="preview-editor-rendered" aria-hidden="true">
             <MarkdownContent value={renderedValue} activeStart={activeStart} activeEnd={activeEnd} editable={editable} />
           </div>
+          {spellCheck && textareaRef && (
+            <SpellCheckOverlay
+              text={value}
+              diagnostics={diagnostics}
+              textareaRef={textareaRef}
+              variant="preview"
+            />
+          )}
           <textarea
             ref={textareaRef}
             className="preview-editor-source"
@@ -116,8 +156,13 @@ export function Preview({
               onCursorPositionChange?.(nextIndex)
               onSelectionChange?.(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
             }}
+<<<<<<< HEAD
             spellCheck={spellCheck}
             aria-label={translate(language, 'Markdown source editor in formatted preview')}
+=======
+            spellCheck={nativeSpellCheck}
+            aria-label="Markdown source editor in formatted preview"
+>>>>>>> feature/spellcheck-status-icons
           />
         </div>
       ) : (

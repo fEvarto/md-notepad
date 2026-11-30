@@ -1,5 +1,10 @@
 import React, { useEffect, useRef } from 'react'
+<<<<<<< HEAD
 import { translate, type AppLanguage } from '../i18n'
+=======
+import { SpellCheckOverlay } from './SpellCheckOverlay'
+import type { Diagnostic } from '../spellcheck/checker'
+>>>>>>> feature/spellcheck-status-icons
 
 interface EditorProps {
   value: string
@@ -13,8 +18,13 @@ interface EditorProps {
   containerRef: React.RefObject<HTMLDivElement | null>
   showSeparator?: boolean
   spellCheck?: boolean
+  nativeSpellCheck?: boolean
   spellCheckLanguage?: string
+<<<<<<< HEAD
   language: AppLanguage
+=======
+  diagnostics?: Diagnostic[]
+>>>>>>> feature/spellcheck-status-icons
   showLineNumbers?: boolean
   onCursorPositionChange?: (position: number) => void
   onSelectionChange?: (start: number, end: number) => void
@@ -33,8 +43,13 @@ export function Editor({
   containerRef,
   showSeparator = true,
   spellCheck = false,
+  nativeSpellCheck = false,
   spellCheckLanguage = 'en',
+<<<<<<< HEAD
   language,
+=======
+  diagnostics = [],
+>>>>>>> feature/spellcheck-status-icons
   showLineNumbers = false,
   onCursorPositionChange,
   onSelectionChange,
@@ -91,14 +106,8 @@ export function Editor({
           ))}
         </div>
       )}
-      <textarea
-        key={spellCheck ? 'spellcheck-on' : 'spellcheck-off'}
-        ref={textareaRef}
-        className="editor-textarea"
-        lang={spellCheckLanguage}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect={spellCheck ? 'on' : 'off'}
+      <div
+        className="editor-surface"
         style={
           isColumnLayout
             ? {
@@ -111,6 +120,7 @@ export function Editor({
                 flex: `0 0 calc(${editorSize}% - var(--line-numbers-width))`,
               }
         }
+<<<<<<< HEAD
         value={value}
         onChange={(e) => {
           onChange(e.target.value)
@@ -132,6 +142,45 @@ export function Editor({
         spellCheck={spellCheck}
         aria-label={translate(language, 'Markdown source editor')}
       />
+=======
+      >
+        {spellCheck && (
+          <SpellCheckOverlay
+            text={value}
+            diagnostics={diagnostics}
+            textareaRef={textareaRef}
+          />
+        )}
+        <textarea
+          ref={textareaRef}
+          className="editor-textarea"
+          lang={spellCheckLanguage}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect={nativeSpellCheck ? 'on' : 'off'}
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value)
+            onCursorPositionChange?.(e.target.selectionStart)
+            onSelectionChange?.(e.target.selectionStart, e.target.selectionEnd)
+          }}
+          onSelect={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          onKeyUp={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          onMouseUp={(e) => {
+            onCursorPositionChange?.(e.currentTarget.selectionStart)
+            onSelectionChange?.(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)
+          }}
+          spellCheck={nativeSpellCheck}
+          aria-label="Markdown source editor"
+        />
+      </div>
+>>>>>>> feature/spellcheck-status-icons
       {showSeparator && (
         <div
           className="separator"
